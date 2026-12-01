@@ -1,0 +1,115 @@
+<title>Assistente WhatsApp Essense</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: cabeçalho com progresso, diagrama do fluxo, depois checklist e registro em duas colunas */
+:root {
+  --bg: #f5f7f6; --surface: #ffffff; --fg: #17211d; --muted: #5d6b65; --line: #d8e0dc;
+  --accent: #1f8a5b; --ok: #1f8a5b; --ok-bg: #e3f3ea; --warn: #a86200; --warn-bg: #fbeed8;
+  --todo: #5d6b65; --todo-bg: #eceff0;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111715; --surface: #18201d; --fg: #e4ece8; --muted: #93a39c; --line: #2a3531;
+  --accent: #4cc38a; --ok: #4cc38a; --ok-bg: #173327; --warn: #f0ac4b; --warn-bg: #3a2a12;
+  --todo: #93a39c; --todo-bg: #222b28; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111715; --surface: #18201d; --fg: #e4ece8; --muted: #93a39c; --line: #2a3531;
+  --accent: #4cc38a; --ok: #4cc38a; --ok-bg: #173327; --warn: #f0ac4b; --warn-bg: #3a2a12;
+  --todo: #93a39c; --todo-bg: #222b28; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1100px; margin: 0 auto; padding-block: 24px 48px; display: grid; gap: 24px; }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.05rem; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.progress { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.bar { flex: 1 1 200px; height: 8px; background: var(--todo-bg); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; }
+
+.flow { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); gap: 14px 10px; min-width: 980px; align-items: center; }
+.node { border: 1px solid var(--line); border-left: 4px solid var(--todo); border-radius: 6px; padding: 8px 10px; background: var(--bg); font-size: .82rem; }
+.node b { display: block; font-weight: 600; }
+.node span { color: var(--muted); font-size: .74rem; }
+.node.ok { border-left-color: var(--ok); }
+.node.warn { border-left-color: var(--warn); }
+.lane { font-family: var(--mono); font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.arrow { color: var(--muted); text-align: center; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-size: .8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; display: grid; gap: 12px; align-content: start; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+li { display: flex; gap: 10px; align-items: baseline; }
+.pill { flex: none; font-size: .7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; letter-spacing: .03em; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.todo { background: var(--todo-bg); color: var(--todo); }
+.log li { font-size: .85rem; }
+.log time { flex: none; font-family: var(--mono); font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Assistente de WhatsApp · Essense Imóveis</h1>
+    <p class="sub">Workflow n8n “WhatsApp Assistant (Ollama)” — construção acompanhada em tempo real.</p>
+    <div class="progress"><div class="bar"><i style="width:56%"></i></div><span class="count">9 de 16 nós prontos</span></div>
+  </header>
+
+  <section class="flow" aria-label="Diagrama do fluxo">
+    <div class="grid">
+      <div class="lane">Entrada</div><div class="lane">Roteamento</div><div class="lane" style="grid-column: span 3">Preparar mensagem</div><div class="lane">Responder</div><div class="lane">Enviar</div>
+
+      <div class="node warn" style="grid-row: 2 / span 4"><b>Gatilho do WhatsApp</b><span>falta credencial OAuth</span></div>
+      <div class="node ok" style="grid-row: 2 / span 4"><b>Roteamento por tipo</b><span>texto · voz · imagem · vídeo</span></div>
+
+      <div class="node ok" style="grid-column: 3 / span 3"><b>Texto</b><span>usa a mensagem direto</span></div>
+      <div class="node warn" style="grid-row: 2 / span 3"><b>Assistente (AI Agent)</b><span>memória de 10 mensagens por número</span></div>
+      <div class="node warn" style="grid-row: 2 / span 3"><b>Enviar resposta</b><span>falta credencial WhatsApp</span></div>
+
+      <div class="node warn" style="grid-column: 3"><b>URL do áudio</b><span>falta credencial</span></div>
+      <div class="node warn"><b>Baixar áudio</b><span>falta credencial</span></div>
+      <div class="node ok"><b>Transcrever</b><span>créditos n8n</span></div>
+
+      <div class="node warn" style="grid-column: 3"><b>URL da imagem</b><span>falta credencial · erro no teste</span></div>
+      <div class="node warn"><b>Baixar imagem</b><span>falta credencial</span></div>
+      <div class="node warn"><b>Descrever imagem</b><span>falta Ollama + modelo de visão</span></div>
+
+      <div class="node warn" style="grid-column: 3 / span 3"><b>Vídeo / outros</b><span>responde “não suportado” · falta credencial</span></div>
+      <div class="node warn" style="grid-column: 6"><b>Modelo Ollama (chat)</b><span>falta credencial + nome do modelo</span></div>
+      <div class="node ok" style="grid-column: 6"><b>Memória da conversa</b><span>pronto</span></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>pronto</span><span><i style="background:var(--warn)"></i>aguardando configuração</span><span><i style="background:var(--todo)"></i>a construir</span></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>O que falta</h2>
+      <ul>
+        <li><span class="pill warn">Você</span>Criar credencial WhatsApp OAuth (gatilho)</li>
+        <li><span class="pill warn">Você</span>Criar credencial WhatsApp API (mídia e respostas)</li>
+        <li><span class="pill warn">Você</span>Criar credencial Ollama com URL pública</li>
+        <li><span class="pill warn">Você</span>Informar o modelo de chat e o de visão</li>
+        <li><span class="pill todo">Claude</span>Ligar credenciais e modelos aos nós</li>
+        <li><span class="pill todo">Claude</span>Traduzir e adaptar o prompt para a imobiliária (se aprovado)</li>
+        <li><span class="pill todo">Claude</span>Validar e publicar o workflow</li>
+      </ul>
+    </section>
+    <section class="panel log">
+      <h2>Registro</h2>
+      <ul>
+        <li><time>15:52</time>Workflow exportado para o repositório e README criado</li>
+        <li><time>15:49</time>Teste falhou em “Obter URL da imagem”: nenhuma credencial definida</li>
+        <li><time>15:38</time>Workflow criado no n8n com 16 nós</li>
+      </ul>
+    </section>
+  </div>
+</div>
