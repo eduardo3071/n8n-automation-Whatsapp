@@ -61,29 +61,29 @@ li { display: flex; gap: 10px; align-items: baseline; }
   <header>
     <h1>Assistente de Locação · Essense Imóveis</h1>
     <p class="sub">Workflow n8n “Assistente de Locação Essense (WhatsApp)” — construção acompanhada em tempo real.</p>
-    <div class="progress"><div class="bar"><i style="width:59%"></i></div><span class="count">10 de 17 nós prontos · falta só o WhatsApp</span></div>
+    <div class="progress"><div class="bar"><i style="width:100%"></i></div><span class="count">17 de 17 nós prontos · falta publicar</span></div>
   </header>
 
   <section class="flow" aria-label="Diagrama do fluxo">
     <div class="grid">
       <div class="lane">Entrada</div><div class="lane">Roteamento</div><div class="lane" style="grid-column: span 3">Preparar mensagem</div><div class="lane">Responder</div><div class="lane">Enviar</div>
 
-      <div class="node warn" style="grid-row: 2 / span 4"><b>Gatilho do WhatsApp</b><span>falta credencial OAuth</span></div>
+      <div class="node ok" style="grid-row: 2 / span 4"><b>Gatilho do WhatsApp</b><span>credencial OAuth ligada</span></div>
       <div class="node ok" style="grid-row: 2 / span 4"><b>Roteamento por tipo</b><span>texto · voz · imagem · vídeo</span></div>
 
       <div class="node ok" style="grid-column: 3 / span 3"><b>Texto</b><span>usa a mensagem direto</span></div>
       <div class="node ok" style="grid-row: 2 / span 3"><b>Assistente de locação</b><span>regras Essense · testado</span></div>
-      <div class="node warn" style="grid-row: 2 / span 3"><b>Enviar resposta</b><span>falta credencial WhatsApp</span></div>
+      <div class="node ok" style="grid-row: 2 / span 3"><b>Enviar resposta</b><span>credencial WhatsApp ligada</span></div>
 
-      <div class="node warn" style="grid-column: 3"><b>URL do áudio</b><span>falta credencial</span></div>
-      <div class="node warn"><b>Baixar áudio</b><span>falta credencial</span></div>
+      <div class="node ok" style="grid-column: 3"><b>URL do áudio</b><span>credencial ligada</span></div>
+      <div class="node ok"><b>Baixar áudio</b><span>credencial ligada</span></div>
       <div class="node ok"><b>Transcrever</b><span>créditos n8n</span></div>
 
-      <div class="node warn" style="grid-column: 3"><b>URL da imagem</b><span>falta credencial · erro no teste</span></div>
-      <div class="node warn"><b>Baixar imagem</b><span>falta credencial</span></div>
-      <div class="node warn"><b>Descrever imagem</b><span>gpt-5-mini · créditos n8n</span></div>
+      <div class="node ok" style="grid-column: 3"><b>URL da imagem</b><span>credencial ligada</span></div>
+      <div class="node ok"><b>Baixar imagem</b><span>credencial ligada</span></div>
+      <div class="node ok"><b>Descrever imagem</b><span>gpt-5-mini · créditos n8n</span></div>
 
-      <div class="node warn" style="grid-column: 3 / span 3"><b>Vídeo / outros</b><span>pede texto, áudio ou foto · falta credencial</span></div>
+      <div class="node ok" style="grid-column: 3 / span 3"><b>Vídeo / outros</b><span>pede texto, áudio ou foto</span></div>
       <div class="node ok" style="grid-column: 6"><b>Modelo OpenAI</b><span>gpt-5-mini · créditos n8n</span></div>
       <div class="node ok" style="grid-column: 6"><b>Memória da conversa</b><span>10 mensagens por número</span></div>
       <div class="node ok" style="grid-column: 6"><b>Registrar atendimento</b><span>tabela Atendimentos Locacao · testado</span></div>
@@ -95,19 +95,20 @@ li { display: flex; gap: 10px; align-items: baseline; }
     <section class="panel">
       <h2>O que falta</h2>
       <ul>
-        <li><span class="pill warn">Você</span>Criar credencial WhatsApp OAuth (gatilho)</li>
-        <li><span class="pill warn">Você</span>Criar credencial WhatsApp API (mídia e respostas)</li>
+        <li><span class="pill ok">Feito</span>Credenciais WhatsApp OAuth e WhatsApp API criadas</li>
         <li><span class="pill warn">Você</span>Revisar as regras gerais de locação no prompt</li>
         <li><span class="pill ok">Feito</span>Regras de locação da Essense no assistente</li>
         <li><span class="pill ok">Feito</span>Encaminhamento de boleto, manutenção, rescisão e interessados</li>
         <li><span class="pill ok">Feito</span>Modelos com créditos do n8n (Oracle fica para depois)</li>
-        <li><span class="pill todo">Claude</span>Ligar as credenciais do WhatsApp aos nós</li>
-        <li><span class="pill todo">Claude</span>Validar e publicar o workflow</li>
+        <li><span class="pill ok">Feito</span>Credenciais ligadas aos 7 nós do WhatsApp</li>
+        <li><span class="pill todo">Claude</span>Publicar o workflow (aguardando sua confirmação)</li>
+        <li><span class="pill warn">Você</span>Mandar uma mensagem do celular para o número de teste</li>
       </ul>
     </section>
     <section class="panel log">
       <h2>Registro</h2>
       <ul>
+        <li><time>18:05</time>Credenciais do WhatsApp ligadas ao gatilho e aos 6 nós de envio e mídia</li>
         <li><time>02/12</time>Teste: pedido de 2ª via registrado na tabela de atendimentos</li>
         <li><time>02/12</time>Teste: dúvida de documentos respondida com as regras da Essense</li>
         <li><time>02/12</time>Regras de locação aplicadas e tabela Atendimentos Locacao criada</li>
