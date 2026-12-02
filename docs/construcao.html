@@ -81,10 +81,10 @@ li { display: flex; gap: 10px; align-items: baseline; }
 
       <div class="node warn" style="grid-column: 3"><b>URL da imagem</b><span>falta credencial · erro no teste</span></div>
       <div class="node warn"><b>Baixar imagem</b><span>falta credencial</span></div>
-      <div class="node warn"><b>Descrever imagem</b><span>falta Ollama + modelo de visão</span></div>
+      <div class="node warn"><b>Descrever imagem</b><span>gemma3:4b · falta credencial Ollama</span></div>
 
       <div class="node warn" style="grid-column: 3 / span 3"><b>Vídeo / outros</b><span>responde “não suportado” · falta credencial</span></div>
-      <div class="node warn" style="grid-column: 6"><b>Modelo Ollama (chat)</b><span>falta credencial + nome do modelo</span></div>
+      <div class="node warn" style="grid-column: 6"><b>Modelo Ollama (chat)</b><span>qwen2.5:7b · falta credencial Ollama</span></div>
       <div class="node ok" style="grid-column: 6"><b>Memória da conversa</b><span>pronto</span></div>
     </div>
     <div class="legend"><span><i style="background:var(--ok)"></i>pronto</span><span><i style="background:var(--warn)"></i>aguardando configuração</span><span><i style="background:var(--todo)"></i>a construir</span></div>
@@ -96,8 +96,10 @@ li { display: flex; gap: 10px; align-items: baseline; }
       <ul>
         <li><span class="pill warn">Você</span>Criar credencial WhatsApp OAuth (gatilho)</li>
         <li><span class="pill warn">Você</span>Criar credencial WhatsApp API (mídia e respostas)</li>
-        <li><span class="pill warn">Você</span>Criar credencial Ollama com URL pública</li>
-        <li><span class="pill warn">Você</span>Informar o modelo de chat e o de visão</li>
+        <li><span class="pill warn">Você</span>Criar a máquina na Oracle Cloud e rodar o script oracle/setup.sh</li>
+        <li><span class="pill warn">Você</span>Criar credencial Ollama com a Base URL e a API Key do script</li>
+        <li><span class="pill ok">Feito</span>Modelos definidos: qwen2.5:7b (chat) e gemma3:4b (imagens)</li>
+        <li><span class="pill ok">Feito</span>Script de instalação do servidor Oracle pronto</li>
         <li><span class="pill todo">Claude</span>Ligar credenciais e modelos aos nós</li>
         <li><span class="pill todo">Claude</span>Traduzir e adaptar o prompt para a imobiliária (se aprovado)</li>
         <li><span class="pill todo">Claude</span>Validar e publicar o workflow</li>
@@ -106,6 +108,7 @@ li { display: flex; gap: 10px; align-items: baseline; }
     <section class="panel log">
       <h2>Registro</h2>
       <ul>
+        <li><time>02/12</time>Modelos preenchidos no workflow e script do servidor Oracle criado</li>
         <li><time>15:52</time>Workflow exportado para o repositório e README criado</li>
         <li><time>15:49</time>Teste falhou em “Obter URL da imagem”: nenhuma credencial definida</li>
         <li><time>15:38</time>Workflow criado no n8n com 16 nós</li>

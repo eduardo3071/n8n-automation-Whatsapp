@@ -22,8 +22,6 @@ Workflow n8n que responde mensagens do WhatsApp (texto, áudio e imagem) usando 
 |---|---|
 | WhatsApp OAuth (Trigger) | WhatsApp Trigger |
 | WhatsApp API | Get Voice/Image URL, Download Voice/Image, Send WhatsApp Reply, Reply Media Not Supported |
-| Ollama (URL pública, não `localhost`) | Ollama Chat Model, Describe Image |
+| Ollama (servidor próprio na Oracle Cloud, ver [`oracle/`](oracle/README.md)) | Ollama Chat Model, Describe Image |
 
-Também é preciso definir:
-- Modelo de chat do Ollama (ex.: `llama3.2`) em **Ollama Chat Model**.
-- Modelo de visão do Ollama (ex.: `llava`, `gemma3`) em **Describe Image**.
+Modelos configurados: `qwen2.5:7b` (conversa) e `gemma3:4b` (imagens).
