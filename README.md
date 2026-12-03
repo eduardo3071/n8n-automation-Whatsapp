@@ -7,6 +7,7 @@ Responde dúvidas de inquilinos e interessados com as regras da empresa e regist
 - Exportação: [`workflows/assistente-locacao-essense.json`](workflows/assistente-locacao-essense.json)
 - Regras e prompt do assistente: [`prompts/assistente-locacao.md`](prompts/assistente-locacao.md)
 - Painel da construção: [`docs/construcao.html`](docs/construcao.html)
+- Portal da Equipe (site na Vercel): [`site/`](site/README.md) · API no n8n: `API Portal da Equipe Essense` (id `d7HMWahuw4IeTAPN`, código em [`workflows/api-portal-equipe.ts`](workflows/api-portal-equipe.ts))
 
 ## Fluxo
 
@@ -40,6 +41,11 @@ Um servidor Ollama próprio na Oracle foi testado e descartado: era ~80 vezes ma
 1. Trocar o token temporário da Meta (24 h) por um token permanente de usuário do sistema.
 2. Publicar o workflow e testar com o número de teste (texto, áudio, foto, vídeo).
 3. Registrar o número oficial da Essense na Meta e trocar no app.
+
+## Portal da Equipe
+
+Site interno com os pedidos do WhatsApp, regras por setor, painel de números e links. Guia de publicação em [`site/README.md`](site/README.md).
+A tabela **Atendimentos Locacao** ganhou as colunas `responsavel` e `observacao`, preenchidas pelo portal.
 
 ## Próximos passos sugeridos
 

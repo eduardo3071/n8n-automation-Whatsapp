@@ -1,0 +1,82 @@
+# Portal da Equipe Essense
+
+Site interno para as equipes de **Locação, Vendas, Financiamento e Atendimento**:
+
+| Aba | O que tem |
+|---|---|
+| **Início** | resumo do dia, pedidos esperando alguém, atalhos por setor |
+| **Pedidos** | pedidos que o assistente do WhatsApp registrou; mudar status, responsável e observação; abrir conversa no WhatsApp |
+| **Regras** | base de regras por setor (Locação já preenchida) |
+| **Painel** | números: total, por status, por dia, por assunto, por responsável |
+| **Links** | atalhos dos sistemas e contatos internos |
+
+Feito em Next.js, publicado na Vercel. Os dados vêm do workflow **API Portal da Equipe Essense** no n8n.
+O token do n8n fica só no servidor da Vercel; o navegador dos funcionários nunca o vê.
+
+```
+navegador ──senha da equipe──▶ Vercel (Next.js) ──token──▶ n8n webhook ──▶ tabela Atendimentos Locacao
+```
+
+## 1. Preparar o n8n
+
+1. Abra o workflow **API Portal da Equipe Essense**.
+2. Clique no nó **GET pedidos** → *Credential for Header Auth* → **Create new credential**:
+   - **Name:** `X-Portal-Token`
+   - **Value:** uma senha longa e aleatória (ex.: gere em um gerenciador de senhas, 40+ caracteres).
+   - Salve com o nome **Portal Equipe API**.
+3. No nó **POST atualizar**, escolha a mesma credencial.
+4. **Publique** o workflow.
+5. Anote o endereço base (sem `/pedidos`): `https://essenseimoveis.app.n8n.cloud/webhook/portal-equipe`
+
+## 2. Publicar na Vercel
+
+1. Entre em **vercel.com** com a conta do GitHub → **Add New → Project**.
+2. Importe o repositório `n8n-automation-Whatsapp`.
+3. Em **Root Directory**, escolha **`site`** (o framework Next.js é detectado sozinho).
+4. Em **Environment Variables**, cadastre:
+
+| Nome | Valor |
+|---|---|
+| `SITE_PASSWORD` | a senha que a equipe vai usar para entrar |
+| `N8N_API_URL` | `https://essenseimoveis.app.n8n.cloud/webhook/portal-equipe` |
+| `N8N_API_HEADER` | `X-Portal-Token` |
+| `N8N_API_TOKEN` | o mesmo valor colocado na credencial do n8n |
+
+5. **Deploy**. Em ~1 minuto sai o endereço (ex.: `portal-essense.vercel.app`).
+   Dá para usar um domínio próprio em *Settings → Domains* (ex.: `equipe.essenseimoveis.com.br`).
+
+Sem `N8N_API_URL` o portal abre em **modo demonstração**, com dados de exemplo.
+
+Para tirar o acesso de alguém, troque `SITE_PASSWORD` na Vercel e faça *Redeploy*: todos precisam entrar de novo.
+
+## 3. Editar conteúdo
+
+| O quê | Arquivo |
+|---|---|
+| Regras de cada setor | [`content/regras.ts`](content/regras.ts) |
+| Links e contatos | [`content/links.ts`](content/links.ts) |
+| Nomes, cores e descrições dos setores | [`lib/setores.ts`](lib/setores.ts) |
+
+Edite pelo próprio GitHub (ícone de lápis), faça *commit* e a Vercel publica sozinha.
+Não coloque senhas nesses arquivos: o repositório é público.
+Ao mudar uma regra de Locação, mude também [`prompts/assistente-locacao.md`](../prompts/assistente-locacao.md), que é o que o assistente do WhatsApp usa.
+
+## Rodar no computador
+
+```bash
+cd site
+```
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+Preencha `.env.local` e rode:
+
+```bash
+npm run dev
+```

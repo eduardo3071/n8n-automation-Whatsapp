@@ -1,0 +1,87 @@
+import 'server-only';
+import { normalizaStatus, type Pedido } from './pedidos';
+
+// Fala com o workflow "API Portal da Equipe Essense" no n8n.
+// O token fica só no servidor (variáveis da Vercel); o navegador nunca o vê.
+
+const BASE = process.env.N8N_API_URL?.replace(/\/+$/, '');
+const HEADER = process.env.N8N_API_HEADER || 'X-Portal-Token';
+const TOKEN = process.env.N8N_API_TOKEN || '';
+
+export const modoDemonstracao = !BASE;
+
+function headers(): HeadersInit {
+  return { [HEADER]: TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' };
+}
+
+function paraPedido(r: Record<string, unknown>): Pedido {
+  const s = (k: string) => (r[k] == null ? '' : String(r[k]));
+  return {
+    id: Number(r.id),
+    telefone: s('telefone'),
+    nome: s('nome'),
+    cpf: s('cpf'),
+    assunto: s('assunto').toLowerCase(),
+    resumo: s('resumo'),
+    status: normalizaStatus(s('status')),
+    responsavel: s('responsavel'),
+    observacao: s('observacao'),
+    createdAt: s('createdAt'),
+    updatedAt: s('updatedAt')
+  };
+}
+
+export async function listarPedidos(): Promise<Pedido[]> {
+  if (!BASE) return demo();
+  const res = await fetch(`${BASE}/pedidos`, { headers: headers(), cache: 'no-store' });
+  if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao listar os pedidos.`);
+  const text = await res.text();
+  const data: unknown = text ? JSON.parse(text) : [];
+  const rows = Array.isArray(data) ? data : [data];
+  return rows
+    .filter((r): r is Record<string, unknown> => !!r && typeof r === 'object' && 'id' in r)
+    .map(paraPedido)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function atualizarPedido(input: { id: number; status: string; responsavel: string; observacao: string }) {
+  if (!BASE) throw new Error('Modo demonstração: configure N8N_API_URL para salvar.');
+  const res = await fetch(`${BASE}/atualizar`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify(input),
+    cache: 'no-store'
+  });
+  if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao salvar.`);
+}
+
+// Dados fictícios para ver o portal funcionando antes de ligar o n8n.
+function demo(): Pedido[] {
+  const agora = Date.now();
+  const h = (horas: number) => new Date(agora - horas * 3600_000).toISOString();
+  const base = [
+    ['Mariana Souza', 'boleto', 'Pediu a 2ª via do boleto de dezembro.', 'aberto', '', 2],
+    ['Carlos Pereira', 'manutencao', 'Vazamento embaixo da pia da cozinha, mandou foto.', 'em andamento', 'Ana', 5],
+    ['Juliana Lima', 'interesse', 'Quer alugar apartamento de 2 quartos, perguntou sobre seguro fiança.', 'aberto', '', 9],
+    ['Roberto Alves', 'rescisao', 'Vai sair do imóvel em fevereiro, contrato com 14 meses.', 'aberto', '', 26],
+    ['Fernanda Costa', 'boleto', 'Boleto não chegou no e-mail.', 'concluido', 'Bruno', 30],
+    ['Paulo Henrique', 'manutencao', 'Chuveiro queimou (resistência).', 'concluido', 'Ana', 50],
+    ['Aline Martins', 'outro', 'Quer falar com um atendente sobre reajuste.', 'em andamento', 'Bruno', 75],
+    ['Tiago Ramos', 'interesse', 'Procura sala comercial, prazo de 36 meses.', 'aberto', '', 98],
+    ['Beatriz Nogueira', 'boleto', 'Pagou atrasado e quer saber o valor da multa.', 'concluido', 'Ana', 140],
+    ['Lucas Ferreira', 'manutencao', 'Infiltração no teto do banheiro.', 'em andamento', 'Carla', 190]
+  ] as const;
+  return base.map(([nome, assunto, resumo, status, responsavel, horas], i) => ({
+    id: i + 1,
+    telefone: `55119${String(81234567 + i * 1111).padStart(8, '0')}`,
+    nome,
+    cpf: '',
+    assunto,
+    resumo,
+    status,
+    responsavel,
+    observacao: '',
+    createdAt: h(horas),
+    updatedAt: h(horas)
+  }));
+}
