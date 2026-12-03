@@ -1,5 +1,11 @@
 # Ollama na Oracle Cloud (Always Free)
 
+> **Resultado do teste (03/12/2026): não adotado.**
+> Numa VM E3.Flex (1 OCPU, 16 GB, sem GPU) o `qwen2.5:7b` levou **8 min 35 s** para responder uma pergunta de locação,
+> contra **6 s** do OpenAI `gpt-5-mini` pelos créditos do n8n, e errou mais as regras (citou holerite para autônomo, omitiu o seguro fiança).
+> Pela conta de custo, os créditos do n8n saem de 3 a 6 vezes mais baratos no volume esperado, e a VM nunca chega ao ponto de empate,
+> porque satura antes (~5 mil mensagens/mês). A VM foi encerrada. Este guia fica como referência caso um dia seja necessário rodar IA própria (com GPU).
+
 Servidor próprio e gratuito para os modelos de IA do assistente de WhatsApp.
 O n8n acessa o Ollama por HTTPS, protegido por uma chave de acesso.
 

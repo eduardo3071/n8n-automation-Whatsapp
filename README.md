@@ -24,7 +24,7 @@ Responde dúvidas de inquilinos e interessados com as regras da empresa e regist
 
 Por enquanto o assistente usa os **créditos de IA do próprio n8n** (OpenAI `gpt-5-mini`), sem chave própria.
 A transcrição de áudio também usa esses créditos.
-Para trocar por um servidor Ollama próprio no futuro, veja [`oracle/`](oracle/README.md).
+Um servidor Ollama próprio na Oracle foi testado e descartado: era ~80 vezes mais lento e mais caro no volume esperado (detalhes em [`oracle/README.md`](oracle/README.md)).
 
 ## Configuração pendente
 
