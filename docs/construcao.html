@@ -61,7 +61,7 @@ li { display: flex; gap: 10px; align-items: baseline; }
   <header>
     <h1>Assistente de Locação · Essense Imóveis</h1>
     <p class="sub">Workflow n8n “Assistente de Locação Essense (WhatsApp)” — construção acompanhada em tempo real.</p>
-    <div class="progress"><div class="bar"><i style="width:100%"></i></div><span class="count">17 de 17 nós prontos · falta publicar</span></div>
+    <div class="progress"><div class="bar"><i style="width:100%"></i></div><span class="count">19 de 19 nós prontos · falta token permanente e publicar</span></div>
   </header>
 
   <section class="flow" aria-label="Diagrama do fluxo">
@@ -69,7 +69,7 @@ li { display: flex; gap: 10px; align-items: baseline; }
       <div class="lane">Entrada</div><div class="lane">Roteamento</div><div class="lane" style="grid-column: span 3">Preparar mensagem</div><div class="lane">Responder</div><div class="lane">Enviar</div>
 
       <div class="node ok" style="grid-row: 2 / span 4"><b>Gatilho do WhatsApp</b><span>credencial OAuth ligada</span></div>
-      <div class="node ok" style="grid-row: 2 / span 4"><b>Roteamento por tipo</b><span>texto · voz · imagem · vídeo</span></div>
+      <div class="node ok" style="grid-row: 2 / span 4"><b>Filtro + roteamento</b><span>ignora avisos de leitura e reações · texto · voz · imagem · outros</span></div>
 
       <div class="node ok" style="grid-column: 3 / span 3"><b>Texto</b><span>usa a mensagem direto</span></div>
       <div class="node ok" style="grid-row: 2 / span 3"><b>Assistente de locação</b><span>regras Essense · testado</span></div>
@@ -86,6 +86,7 @@ li { display: flex; gap: 10px; align-items: baseline; }
       <div class="node ok" style="grid-column: 3 / span 3"><b>Vídeo / outros</b><span>pede texto, áudio ou foto</span></div>
       <div class="node ok" style="grid-column: 6"><b>Modelo OpenAI</b><span>gpt-5-mini · créditos n8n</span></div>
       <div class="node ok" style="grid-column: 6"><b>Memória da conversa</b><span>10 mensagens por número</span></div>
+      <div class="node ok" style="grid-column: 7"><b>Avisar falha</b><span>mensagem de desculpas se a IA falhar</span></div>
       <div class="node ok" style="grid-column: 6"><b>Registrar atendimento</b><span>tabela Atendimentos Locacao · testado</span></div>
     </div>
     <div class="legend"><span><i style="background:var(--ok)"></i>pronto</span><span><i style="background:var(--warn)"></i>aguardando configuração</span><span><i style="background:var(--todo)"></i>a construir</span></div>
@@ -95,19 +96,21 @@ li { display: flex; gap: 10px; align-items: baseline; }
     <section class="panel">
       <h2>O que falta</h2>
       <ul>
-        <li><span class="pill ok">Feito</span>Credenciais WhatsApp OAuth e WhatsApp API criadas</li>
+        <li><span class="pill warn">Você</span>Gerar o token permanente da Meta (o temporário dura 24 h)</li>
+        <li><span class="pill warn">Você</span>Publicar o workflow e testar pelo celular</li>
         <li><span class="pill warn">Você</span>Revisar as regras gerais de locação no prompt</li>
-        <li><span class="pill ok">Feito</span>Regras de locação da Essense no assistente</li>
-        <li><span class="pill ok">Feito</span>Encaminhamento de boleto, manutenção, rescisão e interessados</li>
-        <li><span class="pill ok">Feito</span>Modelos com créditos do n8n (Oracle fica para depois)</li>
-        <li><span class="pill ok">Feito</span>Credenciais ligadas aos 7 nós do WhatsApp</li>
-        <li><span class="pill todo">Claude</span>Publicar o workflow (aguardando sua confirmação)</li>
-        <li><span class="pill warn">Você</span>Mandar uma mensagem do celular para o número de teste</li>
+        <li><span class="pill ok">Feito</span>Regras de locação, encaminhamento e tabela de atendimentos</li>
+        <li><span class="pill ok">Feito</span>Credenciais do WhatsApp ligadas</li>
+        <li><span class="pill ok">Feito</span>Filtro de avisos de leitura e reações</li>
+        <li><span class="pill ok">Feito</span>Mensagem de falha se a IA não responder</li>
+        <li><span class="pill ok">Feito</span>Ollama testado e descartado (lento e mais caro)</li>
       </ul>
     </section>
     <section class="panel log">
       <h2>Registro</h2>
       <ul>
+        <li><time>03/12</time>Filtro de avisos e mensagem de falha adicionados · teste do filtro ok</li>
+        <li><time>03/12</time>Teste Ollama x OpenAI: 8 min 35 s contra 6 s · Ollama descartado</li>
         <li><time>18:05</time>Credenciais do WhatsApp ligadas ao gatilho e aos 6 nós de envio e mídia</li>
         <li><time>02/12</time>Teste: pedido de 2ª via registrado na tabela de atendimentos</li>
         <li><time>02/12</time>Teste: dúvida de documentos respondida com as regras da Essense</li>

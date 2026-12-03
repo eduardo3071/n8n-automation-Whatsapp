@@ -20,7 +20,13 @@
         0,
         288
       ],
-      "webhookId": "868af1bb-f5e3-4aed-bfbf-f8d6aa00aac2"
+      "webhookId": "868af1bb-f5e3-4aed-bfbf-f8d6aa00aac2",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "NS0ZR9mk6n7GuFkG",
+          "name": "WhatsApp OAuth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -130,7 +136,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        224,
+        400,
         240
       ]
     },
@@ -173,7 +179,8 @@
       "position": [
         1120,
         288
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -206,7 +213,13 @@
         1472,
         288
       ],
-      "webhookId": "b6963cdc-efab-4fe9-82f2-0fb35dcd91b4"
+      "webhookId": "b6963cdc-efab-4fe9-82f2-0fb35dcd91b4",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "v0O3aA19V2eKM3ho",
+          "name": "WhatsApp account"
+        }
+      }
     },
     {
       "parameters": {
@@ -222,7 +235,13 @@
         656,
         304
       ],
-      "webhookId": "41505ab2-d10b-47e6-8240-34120ff414f6"
+      "webhookId": "41505ab2-d10b-47e6-8240-34120ff414f6",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "v0O3aA19V2eKM3ho",
+          "name": "WhatsApp account"
+        }
+      }
     },
     {
       "parameters": {
@@ -244,7 +263,13 @@
       "position": [
         880,
         304
-      ]
+      ],
+      "credentials": {
+        "whatsAppApi": {
+          "id": "v0O3aA19V2eKM3ho",
+          "name": "WhatsApp account"
+        }
+      }
     },
     {
       "parameters": {
@@ -298,7 +323,13 @@
         608,
         496
       ],
-      "webhookId": "617ce0de-0ae0-4d2a-a2c9-cac9fb974b79"
+      "webhookId": "617ce0de-0ae0-4d2a-a2c9-cac9fb974b79",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "v0O3aA19V2eKM3ho",
+          "name": "WhatsApp account"
+        }
+      }
     },
     {
       "parameters": {
@@ -320,7 +351,13 @@
       "position": [
         832,
         496
-      ]
+      ],
+      "credentials": {
+        "whatsAppApi": {
+          "id": "v0O3aA19V2eKM3ho",
+          "name": "WhatsApp account"
+        }
+      }
     },
     {
       "parameters": {
@@ -375,7 +412,7 @@
         "operation": "send",
         "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
         "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
-        "textBody": "Olá! Por aqui ainda não consigo abrir vídeos ou esse tipo de arquivo. Pode me mandar sua dúvida por texto, áudio ou foto? 😊",
+        "textBody": "Olá! Por aqui ainda não consigo abrir vídeos, documentos ou esse tipo de arquivo. Pode me mandar sua dúvida por texto, áudio ou foto? Se for um comprovante, uma foto ou print da tela já ajuda. 😊",
         "additionalFields": {}
       },
       "id": "6c606fc7-7593-4ea1-b40a-103d138864c3",
@@ -386,7 +423,13 @@
         608,
         576
       ],
-      "webhookId": "190d81dd-95f0-4b85-966c-47ec1050ecca"
+      "webhookId": "190d81dd-95f0-4b85-966c-47ec1050ecca",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "v0O3aA19V2eKM3ho",
+          "name": "WhatsApp account"
+        }
+      }
     },
     {
       "parameters": {
@@ -494,6 +537,70 @@
         1408,
         512
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.messages?.[0]?.type }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.messages?.[0]?.type }}",
+              "rightValue": "reaction",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "É mensagem do cliente?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        192,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "textBody": "Desculpe, tive um problema para responder agora. Pode mandar sua mensagem de novo daqui a alguns minutos?",
+        "additionalFields": {}
+      },
+      "name": "Avisar falha",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        96
+      ],
+      "credentials": {
+        "whatsAppApi": {
+          "id": "v0O3aA19V2eKM3ho",
+          "name": "WhatsApp account"
+        }
+      }
     }
   ],
   "connections": {
@@ -501,7 +608,7 @@
       "main": [
         [
           {
-            "node": "Route by Message Type",
+            "node": "É mensagem do cliente?",
             "type": "main",
             "index": 0
           }
@@ -563,6 +670,13 @@
         [
           {
             "node": "Send WhatsApp Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar falha",
             "type": "main",
             "index": 0
           }
@@ -685,6 +799,17 @@
           {
             "node": "WhatsApp Assistant",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É mensagem do cliente?": {
+      "main": [
+        [
+          {
+            "node": "Route by Message Type",
+            "type": "main",
             "index": 0
           }
         ]
