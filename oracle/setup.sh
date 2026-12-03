@@ -107,6 +107,8 @@ ${DOMAIN} {
 	respond @sem_chave "Unauthorized" 401
 
 	reverse_proxy 127.0.0.1:11434 {
+		# O Ollama recusa pedidos cujo Host não seja local
+		header_up Host localhost:11434
 		flush_interval -1
 	}
 }
