@@ -13,6 +13,7 @@
   --amarelo: #ffc53d;
   --vermelho: #ff5c5c;
   --grad: linear-gradient(120deg, #8a05be 0%, #c13cff 40%, #ff4f81 100%);
+  --fonte: 'Plus Jakarta Sans Variable';
   --raio: 18px;
   color-scheme: dark;
 }

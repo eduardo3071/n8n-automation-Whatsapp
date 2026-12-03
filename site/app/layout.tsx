@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import '@fontsource-variable/plus-jakarta-sans';
 import './globals.css';
-
-const fonte = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--fonte' });
 
 export const metadata: Metadata = {
   title: { default: 'Portal da Equipe · Essense', template: '%s · Portal Essense' },
@@ -14,7 +12,7 @@ export const viewport: Viewport = { themeColor: '#0B0B12', colorScheme: 'dark' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={fonte.variable}>
+    <html lang="pt-BR">
       <body>{children}</body>
     </html>
   );
