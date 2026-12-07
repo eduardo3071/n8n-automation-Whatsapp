@@ -38,9 +38,12 @@ Um servidor Ollama próprio na Oracle foi testado e descartado: era ~80 vezes ma
 
 ## Antes de ir para produção
 
-1. Trocar o token temporário da Meta (24 h) por um token permanente de usuário do sistema.
-2. Publicar o workflow e testar com o número de teste (texto, áudio, foto, vídeo).
-3. Registrar o número oficial da Essense na Meta e trocar no app.
+Feito em 07/12/2026: o assistente atende pelo número oficial **(11) 4748-8349**.
+
+- App da Meta: `n8n-essense-oficial` (ID 992152166931290), no portfólio verificado Essense Imóveis (113089747832453).
+- Conta do WhatsApp: Essense Negócios Imobiliários (161401208914020) · número 2859594044284325.
+- Token permanente do usuário do sistema `n8n-oficial`, guardado só na credencial **WhatsApp account** do n8n.
+- O número de teste dos EUA (+1 555) não serve para clientes do Brasil: a Meta bloqueia (erro 130497).
 
 ## Portal da Equipe
 
