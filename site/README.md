@@ -6,7 +6,8 @@ Site interno para as equipes de **Locação, Vendas, Financiamento e Atendimento
 |---|---|
 | **Início** | resumo do dia, pedidos esperando alguém, atalhos por setor |
 | **Pedidos** | pedidos que o assistente do WhatsApp registrou; mudar status, responsável e observação; abrir conversa no WhatsApp |
-| **Regras** | base de regras por setor (Locação já preenchida) |
+| **Regras** | base de regras por setor (Locação, Vendas, Financiamento e Atendimento) |
+| **Organização** | contatos e ramais, para onde direcionar o cliente, responsabilidades, régua de cobrança, taxas, horários e pendências; editável no próprio site |
 | **Painel** | números: total, por status, por dia, por assunto, por responsável |
 | **Links** | atalhos dos sistemas e contatos internos |
 
@@ -14,7 +15,7 @@ Feito em Next.js, publicado na Vercel. Os dados vêm do workflow **API Portal da
 O token do n8n fica só no servidor da Vercel; o navegador dos funcionários nunca o vê.
 
 ```
-navegador ──senha da equipe──▶ Vercel (Next.js) ──token──▶ n8n webhook ──▶ tabela Atendimentos Locacao
+navegador ──senha da equipe──▶ Vercel (Next.js) ──token──▶ n8n webhook ──▶ tabelas Atendimentos Locacao e Organizacao Portal
 ```
 
 ## 1. Preparar o n8n
@@ -56,6 +57,12 @@ Para tirar o acesso de alguém, troque `SITE_PASSWORD` na Vercel e faça *Redepl
 | Regras de cada setor | [`content/regras.ts`](content/regras.ts) |
 | Links e contatos | [`content/links.ts`](content/links.ts) |
 | Nomes, cores e descrições dos setores | [`lib/setores.ts`](lib/setores.ts) |
+| Colunas e texto inicial da aba Organização | [`lib/organizacao.ts`](lib/organizacao.ts) |
+
+A aba **Organização** não precisa de GitHub: qualquer pessoa da equipe edita pelo site
+(escreve o nome no topo → **Editar** na seção → **Salvar**). Cada seção fica salva na tabela
+**Organizacao Portal** do n8n (endpoints `GET /organizacao` e `POST /organizacao-salvar`).
+Se duas pessoas editarem a mesma seção ao mesmo tempo, o site avisa em vez de apagar a alteração da outra.
 
 Edite pelo próprio GitHub (ícone de lápis), faça *commit* e a Vercel publica sozinha.
 Não coloque senhas nesses arquivos: o repositório é público.

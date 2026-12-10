@@ -1,5 +1,6 @@
 import 'server-only';
 import { normalizaStatus, type Pedido } from './pedidos';
+import type { Registro } from './organizacao';
 
 // Fala com o workflow "API Portal da Equipe Essense" no n8n.
 // O token fica só no servidor (variáveis da Vercel); o navegador nunca o vê.
@@ -84,4 +85,34 @@ function demo(): Pedido[] {
     createdAt: h(horas),
     updatedAt: h(horas)
   }));
+}
+
+// ---------- Organização interna (aba "Organização") ----------
+
+export async function lerOrganizacao(): Promise<Registro[]> {
+  if (!BASE) return [];
+  const res = await fetch(`${BASE}/organizacao`, { headers: headers(), cache: 'no-store' });
+  if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao ler a organização.`);
+  const text = await res.text();
+  const data: unknown = text ? JSON.parse(text) : [];
+  const rows = Array.isArray(data) ? data : [data];
+  return rows
+    .filter((r): r is Record<string, unknown> => !!r && typeof r === 'object' && typeof (r as Record<string, unknown>).secao === 'string')
+    .map((r) => ({
+      secao: String(r.secao),
+      conteudo: String(r.conteudo ?? ''),
+      editadoPor: String(r.editadoPor ?? ''),
+      updatedAt: String(r.updatedAt ?? r.createdAt ?? '')
+    }));
+}
+
+export async function gravarSecao(input: { secao: string; conteudo: string; editadoPor: string }) {
+  if (!BASE) throw new Error('Modo demonstração: configure N8N_API_URL e N8N_API_TOKEN na Vercel para salvar.');
+  const res = await fetch(`${BASE}/organizacao-salvar`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify(input),
+    cache: 'no-store'
+  });
+  if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao salvar.`);
 }

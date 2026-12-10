@@ -7,6 +7,7 @@ const ITENS = [
   { href: '/', nome: 'Início', icone: '◎' },
   { href: '/pedidos', nome: 'Pedidos', icone: '✉' },
   { href: '/regras', nome: 'Regras', icone: '❖' },
+  { href: '/organizacao', nome: 'Organização', icone: '☷' },
   { href: '/painel', nome: 'Painel', icone: '▤' },
   { href: '/links', nome: 'Links', icone: '↗' }
 ];
