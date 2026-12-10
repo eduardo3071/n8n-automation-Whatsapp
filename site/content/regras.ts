@@ -19,13 +19,13 @@ const PREENCHER: Regras = {
 
 export const REGRAS: Record<SetorId, Regras> = {
   locacao: {
-    atualizadoEm: '03/12/2026',
+    atualizadoEm: '10/12/2026',
     aviso: 'Regras gerais. Valores, índice, multa e garantia de cada cliente dependem do contrato e do imóvel.',
     secoes: [
       {
         titulo: 'Prazos e rescisão',
         itens: [
-          { titulo: 'Residencial', texto: 'Prazo padrão de 30 meses (Lei do Inquilinato). Em geral há isenção da multa rescisória após o 12º mês, com aviso prévio de 30 dias. Saída antes disso gera multa proporcional ao tempo que falta.' },
+          { titulo: 'Residencial', texto: 'Prazo padrão de 30 meses (Lei do Inquilinato). Quem sai antes do fim paga a multa do contrato, proporcional ao tempo que falta (art. 4º). A isenção após o 12º mês, com aviso prévio de 30 dias, só vale se estiver no contrato. Pela lei, fica isento quem for transferido pelo empregador para outra cidade, avisando com 30 dias de antecedência.' },
           { titulo: 'Comercial', texto: 'Prazo negociável (normalmente 12, 24 ou 36 meses), sem isenção automática de multa antes do fim, salvo negociação no contrato.' }
         ]
       },
@@ -33,7 +33,8 @@ export const REGRAS: Record<SetorId, Regras> = {
         titulo: 'Garantias',
         itens: [
           { titulo: 'Seguro fiança', texto: 'A opção mais ágil. Substitui o fiador mediante taxa mensal ou anual paga à seguradora, calculada sobre aluguel + encargos e após análise do CPF. Não exige imóvel de terceiros e a aprovação é rápida.' },
-          { titulo: 'Outras opções', texto: 'Se o imóvel aceitar: fiador com imóvel quitado e registrado na região; título de capitalização ou caução (em geral 3 vezes o valor da locação, devolvido no final se não houver pendências).' },
+          { titulo: 'Outras opções', texto: 'Se o imóvel aceitar: fiador com imóvel quitado e registrado na região; título de capitalização ou caução em dinheiro (no máximo 3 aluguéis, limite do art. 38; depositada em poupança e devolvida com o rendimento no final, se não houver pendências).' },
+          { titulo: 'Uma só garantia', texto: 'A lei proíbe exigir mais de uma garantia no mesmo contrato (art. 37). Ex.: não pode pedir fiador e seguro fiança juntos.' },
           { texto: 'A garantia aceita depende sempre da autorização do proprietário de cada imóvel.' }
         ]
       },
@@ -148,7 +149,7 @@ export const REGRAS: Record<SetorId, Regras> = {
       {
         titulo: 'Custos do comprador',
         itens: [
-          { titulo: 'ITBI', texto: 'Imposto municipal pago pelo comprador antes do registro. Em Suzano a alíquota informada é de 2% sobre o maior valor entre o da venda e o venal — confirmar na Prefeitura no caso concreto.' },
+          { titulo: 'ITBI', texto: 'Imposto municipal pago pelo comprador antes do registro. A base de cálculo é o valor declarado da venda (STJ, Tema 1.113), não o valor venal de referência da Prefeitura. Em Suzano a alíquota informada é de 2% — confirmar na Prefeitura no caso concreto.' },
           { titulo: 'Cartório', texto: 'Escritura no Tabelionato de Notas (dispensada quando há financiamento bancário, pois o contrato do banco tem força de escritura) e registro no Cartório de Registro de Imóveis. Valores pela tabela oficial de emolumentos de SP, vigente desde 08/01/2026.' },
           { titulo: 'Na prática', texto: 'Orientar o cliente a reservar algo entre 4% e 5% do valor do imóvel para ITBI, escritura e registro.' },
           { texto: 'Só é dono quem registra: o negócio se conclui com o registro na matrícula, não com a assinatura.' }
@@ -200,7 +201,8 @@ export const REGRAS: Record<SetorId, Regras> = {
         itens: [
           { titulo: 'SFH', texto: 'Para imóveis avaliados em até R$ 2,25 milhões (Resolução CMN 5.255/2025). Tem juros limitados e permite usar o FGTS.' },
           { titulo: 'SFI', texto: 'Acima desse valor: taxas livres e sem uso do FGTS.' },
-          { titulo: 'Quem pode usar o FGTS', texto: 'Ter pelo menos 3 anos de trabalho com carteira assinada (somando todos os empregos); imóvel residencial urbano para morar; não ter outro imóvel no município onde mora ou trabalha; não ter financiamento ativo no SFH.' },
+          { titulo: 'Quem pode usar o FGTS', texto: 'Ter pelo menos 3 anos de trabalho com carteira assinada (somando todos os empregos); imóvel residencial urbano para morar, na cidade onde mora há pelo menos 1 ano ou onde trabalha; não ter imóvel residencial nessa cidade, nas cidades vizinhas nem na mesma região metropolitana; não ter financiamento ativo no SFH em nenhum lugar do país.' },
+          { titulo: 'Atenção em Suzano', texto: 'Suzano é da Região Metropolitana de São Paulo: quem já tem imóvel residencial na capital, em Mogi, Poá, Itaquaquecetuba ou outra cidade da região não pode usar o FGTS nessa compra.' },
           { titulo: 'Para quê', texto: 'Entrada, amortizar ou quitar o saldo devedor e pagar parte das prestações. Não pode ser usado para imóvel comercial, terreno sem construção ou imóvel de veraneio.' }
         ]
       },

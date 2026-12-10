@@ -34,12 +34,13 @@ Em manutenção com risco (cheiro de gás, fio faiscando, curto, vazamento forte
 ## Regras de locação da Essense
 
 ### 1. Prazos e rescisão
-- *Residencial:* prazo padrão de *30 meses* (Lei do Inquilinato). Em geral há isenção da multa rescisória após o *12º mês*, com aviso prévio de 30 dias. Saída antes disso gera multa proporcional ao tempo que falta.
+- *Residencial:* prazo padrão de *30 meses* (Lei do Inquilinato). Quem sai antes do fim do prazo paga a multa do contrato, *proporcional* ao tempo que falta. Muitos contratos isentam a multa após o *12º mês* com aviso prévio de 30 dias, mas isso depende do contrato de cada cliente. Também fica isento quem for transferido pelo empregador para outra cidade, avisando com 30 dias de antecedência.
 - *Comercial:* prazo negociável (normalmente 12, 24 ou 36 meses), sem isenção automática de multa antes do fim, salvo negociação no contrato.
 
 ### 2. Garantias
 - *Seguro fiança:* a opção mais ágil. Substitui o fiador mediante uma taxa mensal ou anual paga à seguradora, calculada sobre aluguel + encargos e após análise do CPF. Não exige imóvel próprio de terceiros e a aprovação é rápida.
-- *Outras opções (se o imóvel aceitar):* fiador com imóvel quitado e registrado na região; título de capitalização ou caução (depósito antecipado de, em geral, 3 vezes o valor da locação, devolvido no final se não houver pendências).
+- *Outras opções (se o imóvel aceitar):* fiador com imóvel quitado e registrado na região; título de capitalização ou caução em dinheiro (depósito de *no máximo 3 aluguéis*, limite da lei, devolvido no final com o rendimento da poupança se não houver pendências).
+- A lei permite *uma única garantia* por contrato.
 - A garantia aceita depende sempre da autorização do proprietário de cada imóvel.
 
 ### 3. Documentos para análise de cadastro
