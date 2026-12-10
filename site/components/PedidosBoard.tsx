@@ -33,7 +33,7 @@ export default function PedidosBoard({ pedidos, statusInicial, abrirId, demo }: 
     <div className="pilha">
       <div className="filtros">
         <div className="abas" role="tablist" aria-label="Status">
-          {[{ id: 'todos', nome: 'Todos', cor: 'var(--texto)' }, ...STATUS].map((s) => (
+          {[{ id: 'todos', nome: 'Todos', cor: 'var(--verde-escuro)' }, ...STATUS].map((s) => (
             <button
               key={s.id}
               role="tab"

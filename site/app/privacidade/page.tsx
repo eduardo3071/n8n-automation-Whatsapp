@@ -11,7 +11,7 @@ const ATUALIZADO = '04/12/2026';
 export default function Privacidade() {
   return (
     <main className="privacidade">
-      <span className="marca-logo" aria-hidden>E</span>
+      <img src="/marca/logo-horizontal.png" alt="Essense Negócios Imobiliários" className="privacidade-logo" width={220} height={48} />
       <h1>Política de Privacidade</h1>
       <p className="muted">Essense Imóveis · Atendimento pelo WhatsApp · Atualizada em {ATUALIZADO}</p>
 

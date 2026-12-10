@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/plus-jakarta-sans';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -8,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }
 };
 
-export const viewport: Viewport = { themeColor: '#0B0B12', colorScheme: 'dark' };
+export const viewport: Viewport = { themeColor: '#0B3D34', colorScheme: 'light' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -16,11 +16,9 @@ export default async function PortalLayout({ children }: { children: React.React
     <div className="app">
       <aside className="lateral">
         <Link href="/" className="marca">
-          <span className="marca-logo" aria-hidden>E</span>
-          <span>
-            <b>Essense</b>
-            <small>Portal da Equipe</small>
-          </span>
+          <img src="/marca/logo-horizontal-claro.png" alt="Essense Negócios Imobiliários" className="marca-img" width={190} height={41} />
+          <img src="/marca/chaves-dourado.png" alt="Essense" className="marca-mini" width={34} height={30} />
+          <small>Portal da Equipe</small>
         </Link>
         <Nav abertos={abertos} />
         <form action={sair} className="sair">

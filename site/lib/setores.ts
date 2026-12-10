@@ -9,10 +9,10 @@ export type Setor = {
 };
 
 export const SETORES: Setor[] = [
-  { id: 'locacao', nome: 'Locação', cor: 'var(--roxo)', emoji: '🔑', descricao: 'Contratos, garantias, vistorias, boletos e manutenção.' },
-  { id: 'vendas', nome: 'Vendas', cor: 'var(--verde)', emoji: '🏡', descricao: 'Captação, visitas, propostas e fechamento.' },
-  { id: 'financiamento', nome: 'Financiamento', cor: 'var(--rosa)', emoji: '💳', descricao: 'Simulações, crédito imobiliário e FGTS.' },
-  { id: 'atendimento', nome: 'Atendimento', cor: 'var(--azul)', emoji: '💬', descricao: 'Primeiro contato, recepção e encaminhamentos.' }
+  { id: 'locacao', nome: 'Locação', cor: 'var(--locacao)', emoji: '🔑', descricao: 'Contratos, garantias, vistorias, boletos e manutenção.' },
+  { id: 'vendas', nome: 'Vendas', cor: 'var(--vendas)', emoji: '🏡', descricao: 'Captação, visitas, propostas e fechamento.' },
+  { id: 'financiamento', nome: 'Financiamento', cor: 'var(--financiamento)', emoji: '💳', descricao: 'Simulações, crédito imobiliário e FGTS.' },
+  { id: 'atendimento', nome: 'Atendimento', cor: 'var(--atendimento)', emoji: '💬', descricao: 'Primeiro contato, recepção e encaminhamentos.' }
 ];
 
 export function getSetor(id: string | undefined): Setor {

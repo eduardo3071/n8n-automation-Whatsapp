@@ -17,8 +17,8 @@ export type Pedido = {
 
 export const STATUS = [
   { id: 'aberto', nome: 'Aberto', cor: 'var(--amarelo)' },
-  { id: 'em andamento', nome: 'Em andamento', cor: 'var(--azul)' },
-  { id: 'concluido', nome: 'Concluído', cor: 'var(--verde)' }
+  { id: 'em andamento', nome: 'Em andamento', cor: 'var(--andamento)' },
+  { id: 'concluido', nome: 'Concluído', cor: 'var(--ok)' }
 ] as const;
 
 export const ASSUNTOS: Record<string, { nome: string; emoji: string }> = {
