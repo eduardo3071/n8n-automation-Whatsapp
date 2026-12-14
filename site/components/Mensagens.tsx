@@ -63,7 +63,9 @@ function variaveisDesconhecidas(t: string) {
 const PERGUNTA_CLIENTE: Record<SetorMensagem, string> = {
   atendimento: 'Oi, boa tarde!',
   locacao: '1',
-  vendas: '2'
+  vendas: '2',
+  financiamento: '3',
+  geral: '4'
 };
 
 function Celular({ setor, m1, m2, cliente }: { setor: SetorMensagem; m1: string; m2: string; cliente: string }) {
@@ -169,6 +171,12 @@ export default function MensagensEditor({ inicial, demonstracao, foco }: { inici
             </a>
             <a href="#vendas" className="msg-passo" style={{ '--cor': 'var(--vendas)' } as React.CSSProperties}>
               🏡 Vendas <small>corretor assume a conversa</small>
+            </a>
+            <a href="#financiamento" className="msg-passo" style={{ '--cor': 'var(--financiamento)' } as React.CSSProperties}>
+              💰 Financiamento <small>equipe de crédito assume</small>
+            </a>
+            <a href="#geral" className="msg-passo" style={{ '--cor': 'var(--atendimento)' } as React.CSSProperties}>
+              🙋 Atendimento geral <small>alguém da equipe assume</small>
             </a>
           </li>
         </ol>
@@ -415,8 +423,9 @@ function Editor({
           <QuandoSai info={info} />
           {info.id === 'atendimento' && (
             <p className="aviso pequeno">
-              O assistente entende <b>1 = Locação</b> e <b>2 = Vendas</b> (e também palavras como alugar, boleto, comprar, vender, financiar). Se mudar a
-              ordem do menu, avise quem cuida do n8n.
+              O assistente entende <b>1 = Locação</b>, <b>2 = Vendas</b>, <b>3 = Financiamento</b> e <b>4 = Atendimento geral</b> (e também palavras como
+              alugar, boleto, comprar, vender, financiar, FGTS, atendente). Pode mudar o texto à vontade, mas mantenha esses números: se mudar a ordem do
+              menu, avise quem cuida do n8n.
             </p>
           )}
           {[0, 1].map((i) => (

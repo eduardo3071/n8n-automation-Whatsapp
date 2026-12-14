@@ -177,8 +177,8 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        3960,
-        240
+        2816,
+        208
       ],
       "onError": "continueErrorOutput"
     },
@@ -193,8 +193,8 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.4,
       "position": [
-        4040,
-        460
+        2896,
+        432
       ]
     },
     {
@@ -210,8 +210,8 @@
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
       "position": [
-        4340,
-        300
+        3184,
+        272
       ],
       "webhookId": "b6963cdc-efab-4fe9-82f2-0fb35dcd91b4",
       "credentials": {
@@ -408,12 +408,12 @@
     },
     {
       "parameters": {
-        "builtInTools": {},
         "model": {
           "__rl": true,
           "mode": "list",
           "value": "gpt-6.1-terra"
         },
+        "builtInTools": {},
         "options": {
           "reasoningEffort": "low"
         }
@@ -423,8 +423,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        3900,
-        460
+        2752,
+        432
       ]
     },
     {
@@ -511,8 +511,8 @@
       "type": "n8n-nodes-base.dataTableTool",
       "typeVersion": 1.1,
       "position": [
-        4180,
-        460
+        3024,
+        432
       ]
     },
     {
@@ -596,8 +596,8 @@
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
       "position": [
-        4340,
-        120
+        3184,
+        96
       ],
       "webhookId": "6a8337fd-882e-4f1a-9fda-a060ca888535",
       "credentials": {
@@ -608,14 +608,6 @@
       }
     },
     {
-      "id": "6c7bcf45-c1da-4439-9191-b6566d46aba5",
-      "name": "Entrada do cliente",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1520,
-        240
-      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -627,91 +619,101 @@
             }
           ]
         },
-        "mode": "manual",
         "options": {}
-      }
+      },
+      "id": "6c7bcf45-c1da-4439-9191-b6566d46aba5",
+      "name": "Entrada do cliente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        240
+      ]
     },
     {
-      "id": "a01905d2-14fc-4cf4-b928-c01e53368466",
-      "name": "Ler conversa",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1740,
-        240
-      ],
       "parameters": {
+        "operation": "get",
         "dataTableId": {
           "__rl": true,
           "cachedResultName": "Conversas WhatsApp",
           "mode": "id",
           "value": "v3mfOS0FrXjsvqdj"
         },
+        "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
-              "condition": "eq",
               "keyName": "telefone",
               "keyValue": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}"
             }
           ]
         },
-        "matchType": "allConditions",
-        "operation": "get",
-        "resource": "row",
         "returnAll": true
       },
+      "id": "a01905d2-14fc-4cf4-b928-c01e53368466",
+      "name": "Ler conversa",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        240
+      ],
       "alwaysOutputData": true,
       "executeOnce": true
     },
     {
-      "id": "4dd3f905-399d-42ad-984d-411e4ea355cf",
-      "name": "Ler mensagens",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1960,
-        240
-      ],
       "parameters": {
+        "operation": "get",
         "dataTableId": {
           "__rl": true,
           "cachedResultName": "Mensagens WhatsApp",
           "mode": "id",
           "value": "CO0pKhVYSQudPPCR"
         },
-        "operation": "get",
-        "resource": "row",
         "returnAll": true
       },
+      "id": "4dd3f905-399d-42ad-984d-411e4ea355cf",
+      "name": "Ler mensagens",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1968,
+        240
+      ],
       "alwaysOutputData": true,
       "executeOnce": true
     },
     {
+      "parameters": {
+        "jsCode": "// Decide o que fazer com a mensagem: boas-vindas, mensagens do setor, assistente de Locação ou silêncio (equipe assume).\n// Os textos vêm da tabela \"Mensagens WhatsApp\", editada na aba Mensagens do portal.\nconst trig = $('WhatsApp Trigger').first().json;\nconst telefone = String(trig.messages?.[0]?.from ?? '');\nconst tipo = String(trig.messages?.[0]?.type ?? 'text');\nconst nomePerfil = String(trig.contacts?.[0]?.profile?.name ?? '').trim();\nconst entrada = String($('Entrada do cliente').first().json.userInput ?? '');\n\nconst conv = $('Ler conversa').all().map((i) => i.json).find((r) => r && r.telefone) || {};\nconst salvas = {};\nfor (const i of $('Ler mensagens').all()) if (i.json && i.json.setor) salvas[i.json.setor] = i.json;\n\nconst PADRAO = {\n  atendimento: {\n    mensagem1: '{saudacao}, {nome}! 👋 Aqui é a assistente virtual da *Essense Imóveis*. Que bom ter você por aqui!',\n    mensagem2: 'Para eu te direcionar ao time certo, me conta: sobre o que você quer falar?\\n\\n*1* - Locação (alugar, boleto, manutenção, contrato)\\n*2* - Vendas (comprar ou vender um imóvel)\\n*3* - Financiamento (crédito, FGTS, simulação)\\n*4* - Atendimento geral (outros assuntos)\\n\\nÉ só responder com o número ou escrever o assunto. 😊'\n  },\n  locacao: {\n    mensagem1: 'Perfeito! Você está no atendimento de *Locação* da Essense. 🔑',\n    mensagem2: 'Posso te ajudar com dúvidas sobre aluguel, garantias, documentos, vistoria, boleto, manutenção e rescisão. Me conta o que você precisa!'\n  },\n  vendas: {\n    mensagem1: 'Ótimo! Você está no atendimento de *Vendas* da Essense. 🏡',\n    mensagem2: 'Um dos nossos corretores vai continuar a conversa por aqui assim que possível. Para adiantar, me conta: você quer *comprar* ou *vender*? Qual região e faixa de valor você procura?'\n  },\n  financiamento: {\n    mensagem1: 'Certo! Você está no atendimento de *Financiamento* da Essense. 💰',\n    mensagem2: 'Nossa equipe de crédito vai continuar a conversa por aqui assim que possível. Para adiantar, me conta: o imóvel já está escolhido? Qual o valor aproximado do imóvel e quanto você tem de entrada (ou FGTS)?'\n  },\n  geral: {\n    mensagem1: 'Combinado! Vou te passar para alguém da nossa equipe. 🙋',\n    mensagem2: 'Enquanto isso, me conta em poucas palavras o que você precisa, assim a gente já chega com a resposta.'\n  }\n};\n// Setores em que uma pessoa da equipe assume: assunto do pedido no portal e nome legível.\nconst EQUIPE = {\n  vendas: { assunto: 'vendas', nome: 'Vendas' },\n  financiamento: { assunto: 'financiamento', nome: 'Financiamento' },\n  geral: { assunto: 'atendimento', nome: 'Atendimento geral' }\n};\n\nconst agora = $now.setZone('America/Sao_Paulo');\nconst saudacao = agora.hour >= 5 && agora.hour < 12 ? 'Bom dia' : agora.hour >= 12 && agora.hour < 18 ? 'Boa tarde' : 'Boa noite';\nconst primeiro = nomePerfil.split(/\\s+/)[0] || '';\nconst aplicar = (t) => {\n  let x = String(t).replace(/\\{saudacao\\}/gi, saudacao);\n  x = primeiro ? x.replace(/\\{nome\\}/gi, primeiro) : x.replace(/[ ,]*\\{nome\\}/gi, '');\n  return x.replace(/[ \\t]{2,}/g, ' ').trim();\n};\nconst pegar = (setor) => {\n  const r = salvas[setor] || PADRAO[setor];\n  return [r.mensagem1, r.mensagem2].map((t) => String(t ?? '').trim()).filter(Boolean).map(aplicar);\n};\n\nconst t = entrada.normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase().trim();\nconst escolha = () => {\n  const n = t.match(/^(?:opcao\\s*)?([1-4])[\\s.)!-]*$/);\n  if (n) return ['locacao', 'vendas', 'financiamento', 'geral'][Number(n[1]) - 1];\n  if (/(loca|alug|inquilin|boleto|vistoria|rescis|manuten|vazament|infiltra|chaves|fiador|caucao|seguro fianca)/.test(t)) return 'locacao';\n  if (/(financ|fgts|simula|minha casa minha vida|mcmv|credito|subsidio)/.test(t)) return 'financiamento';\n  if (/(vend|compr|avali|anunci)/.test(t)) return 'vendas';\n  if (/(atendente|humano|falar com (alguem|uma pessoa|o responsavel)|reclama|curriculo|parceri|outro assunto)/.test(t)) return 'geral';\n  return '';\n};\n\nconst ultimo = conv.ultimoContato ? Date.parse(conv.ultimoContato) : 0;\nconst novo = !conv.telefone || !ultimo || Date.now() - ultimo > 24 * 3600 * 1000;\nconst pediuMenu = /^(menu|inicio|voltar)$/.test(t);\nconst pergunta = t.length > 25 || tipo !== 'text'; // mais que um \"oi\": já veio com a dúvida\n\nlet setor = String(conv.setor || '');\nlet mensagens = [];\nlet chamarAgente = false;\nlet registrar = '';\n\nif (novo || pediuMenu) {\n  const e = pediuMenu ? '' : escolha();\n  if (e === 'locacao' && pergunta) {\n    setor = 'locacao';\n    mensagens = pegar('atendimento').slice(0, 1);\n    chamarAgente = true;\n  } else if (EQUIPE[e] && pergunta) {\n    setor = e;\n    mensagens = [...pegar('atendimento').slice(0, 1), ...pegar(e)];\n    registrar = e;\n  } else {\n    setor = 'escolhendo';\n    mensagens = pegar('atendimento');\n  }\n} else if (setor === 'escolhendo') {\n  const e = escolha();\n  if (e === 'locacao') {\n    setor = 'locacao';\n    if (pergunta) chamarAgente = true; else mensagens = pegar('locacao');\n  } else if (EQUIPE[e]) {\n    setor = e;\n    mensagens = pegar(e);\n    registrar = e;\n  } else if (pergunta) {\n    setor = 'locacao';\n    chamarAgente = true; // pergunta direta sem escolher: o assistente (Locação) responde ou encaminha\n  } else {\n    mensagens = pegar('atendimento').slice(-1); // repete o menu\n  }\n} else if (EQUIPE[setor]) {\n  // Conversa já com a equipe (Vendas, Financiamento ou Atendimento geral): o assistente fica em silêncio.\n} else {\n  setor = 'locacao';\n  chamarAgente = true;\n}\n\nreturn [{\n  json: {\n    telefone, nome: nomePerfil, setor, ultimoContato: new Date().toISOString(), mensagens, chamarAgente,\n    registrar: registrar ? EQUIPE[registrar].assunto : '',\n    registrarNome: registrar ? EQUIPE[registrar].nome : '',\n    entrada\n  },\n  pairedItem: { item: 0 }\n}];\n"
+      },
       "id": "0b1374dc-de7f-4851-9409-7017d31e9f03",
       "name": "Decidir etapa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2180,
+        2176,
         240
-      ],
-      "parameters": {
-        "jsCode": "// Decide o que fazer com a mensagem: boas-vindas, mensagens do setor, assistente de Locação ou silêncio (Vendas).\n// Os textos vêm da tabela \"Mensagens WhatsApp\", editada na aba Mensagens do portal.\nconst trig = $('WhatsApp Trigger').first().json;\nconst telefone = String(trig.messages?.[0]?.from ?? '');\nconst tipo = String(trig.messages?.[0]?.type ?? 'text');\nconst nomePerfil = String(trig.contacts?.[0]?.profile?.name ?? '').trim();\nconst entrada = String($('Entrada do cliente').first().json.userInput ?? '');\n\nconst conv = $('Ler conversa').all().map((i) => i.json).find((r) => r && r.telefone) || {};\nconst salvas = {};\nfor (const i of $('Ler mensagens').all()) if (i.json && i.json.setor) salvas[i.json.setor] = i.json;\n\nconst PADRAO = {\n  atendimento: {\n    mensagem1: '{saudacao}, {nome}! 👋 Aqui é a assistente virtual da *Essense Imóveis*. Que bom ter você por aqui!',\n    mensagem2: 'Para eu te direcionar ao time certo, me conta: sobre o que você quer falar?\\n\\n*1* - Locação (alugar, boleto, manutenção, contrato)\\n*2* - Vendas (comprar, vender ou financiar um imóvel)\\n\\nÉ só responder com o número ou escrever o assunto. 😊'\n  },\n  locacao: {\n    mensagem1: 'Perfeito! Você está no atendimento de *Locação* da Essense. 🔑',\n    mensagem2: 'Posso te ajudar com dúvidas sobre aluguel, garantias, documentos, vistoria, boleto, manutenção e rescisão. Me conta o que você precisa!'\n  },\n  vendas: {\n    mensagem1: 'Ótimo! Você está no atendimento de *Vendas* da Essense. 🏡',\n    mensagem2: 'Um dos nossos corretores vai continuar a conversa por aqui assim que possível. Para adiantar, me conta: você quer *comprar* ou *vender*? Qual região e faixa de valor você procura?'\n  }\n};\n\nconst agora = $now.setZone('America/Sao_Paulo');\nconst saudacao = agora.hour >= 5 && agora.hour < 12 ? 'Bom dia' : agora.hour >= 12 && agora.hour < 18 ? 'Boa tarde' : 'Boa noite';\nconst primeiro = nomePerfil.split(/\\s+/)[0] || '';\nconst aplicar = (t) => {\n  let x = String(t).replace(/\\{saudacao\\}/gi, saudacao);\n  x = primeiro ? x.replace(/\\{nome\\}/gi, primeiro) : x.replace(/[ ,]*\\{nome\\}/gi, '');\n  return x.replace(/[ \\t]{2,}/g, ' ').trim();\n};\nconst pegar = (setor) => {\n  const r = salvas[setor] || PADRAO[setor];\n  return [r.mensagem1, r.mensagem2].map((t) => String(t ?? '').trim()).filter(Boolean).map(aplicar);\n};\n\nconst t = entrada.normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase().trim();\nconst escolha = () => {\n  if (/^(opcao\\s*)?1[\\s.)!-]*$/.test(t) || /(loca|alug|inquilin|boleto|vistoria|rescis|manuten|vazament|infiltra|chaves|fiador|caucao|seguro fianca)/.test(t)) return 'locacao';\n  if (/^(opcao\\s*)?2[\\s.)!-]*$/.test(t) || /(vend|compr|financ|fgts|avali|anunci|minha casa)/.test(t)) return 'vendas';\n  return '';\n};\n\nconst ultimo = conv.ultimoContato ? Date.parse(conv.ultimoContato) : 0;\nconst novo = !conv.telefone || !ultimo || Date.now() - ultimo > 24 * 3600 * 1000;\nconst pediuMenu = /^(menu|inicio|voltar)$/.test(t);\nconst pergunta = t.length > 25 || tipo !== 'text'; // mais que um \"oi\": já veio com a dúvida\n\nlet setor = String(conv.setor || '');\nlet mensagens = [];\nlet chamarAgente = false;\nlet registrarVendas = false;\n\nif (novo || pediuMenu) {\n  const e = pediuMenu ? '' : escolha();\n  if (e === 'locacao' && pergunta) {\n    setor = 'locacao';\n    mensagens = pegar('atendimento').slice(0, 1);\n    chamarAgente = true;\n  } else if (e === 'vendas' && pergunta) {\n    setor = 'vendas';\n    mensagens = [...pegar('atendimento').slice(0, 1), ...pegar('vendas')];\n    registrarVendas = true;\n  } else {\n    setor = 'escolhendo';\n    mensagens = pegar('atendimento');\n  }\n} else if (setor === 'escolhendo') {\n  const e = escolha();\n  if (e === 'locacao') {\n    setor = 'locacao';\n    if (pergunta) chamarAgente = true; else mensagens = pegar('locacao');\n  } else if (e === 'vendas') {\n    setor = 'vendas';\n    mensagens = pegar('vendas');\n    registrarVendas = true;\n  } else if (pergunta) {\n    setor = 'locacao';\n    chamarAgente = true; // pergunta direta sem escolher: o assistente (Locação) responde ou encaminha\n  } else {\n    mensagens = pegar('atendimento').slice(-1); // repete o menu\n  }\n} else if (setor === 'vendas') {\n  // Conversa já com um corretor: o assistente fica em silêncio.\n} else {\n  setor = 'locacao';\n  chamarAgente = true;\n}\n\nreturn [{\n  json: { telefone, nome: nomePerfil, setor, ultimoContato: new Date().toISOString(), mensagens, chamarAgente, registrarVendas, entrada },\n  pairedItem: { item: 0 }\n}];\n",
-        "language": "javaScript",
-        "mode": "runOnceForAllItems"
-      }
+      ]
     },
     {
-      "id": "b2c51b05-8b65-4bcb-8358-ef04b0f1f5bc",
-      "name": "Salvar conversa",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        2400,
-        240
-      ],
       "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "Conversas WhatsApp",
+          "mode": "id",
+          "value": "v3mfOS0FrXjsvqdj"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $('Decidir etapa').first().json.telefone }}"
+            }
+          ]
+        },
         "columns": {
           "mappingMode": "defineBelow",
           "matchingColumns": [],
@@ -760,47 +762,29 @@
             "ultimoContato": "={{ $('Decidir etapa').first().json.ultimoContato }}"
           }
         },
-        "dataTableId": {
-          "__rl": true,
-          "cachedResultName": "Conversas WhatsApp",
-          "mode": "id",
-          "value": "v3mfOS0FrXjsvqdj"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "condition": "eq",
-              "keyName": "telefone",
-              "keyValue": "={{ $('Decidir etapa').first().json.telefone }}"
-            }
-          ]
-        },
-        "matchType": "allConditions",
-        "operation": "upsert",
-        "options": {},
-        "resource": "row"
-      }
+        "options": {}
+      },
+      "id": "b2c51b05-8b65-4bcb-8358-ef04b0f1f5bc",
+      "name": "Salvar conversa",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2400,
+        240
+      ]
     },
     {
-      "id": "469c1872-f34e-4488-980a-8db3ffb2f130",
-      "name": "Registrar vendas?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2620,
-        240
-      ],
       "parameters": {
         "conditions": {
           "combinator": "and",
           "conditions": [
             {
               "id": "rv1",
-              "leftValue": "={{ $('Decidir etapa').first().json.registrarVendas }}",
+              "leftValue": "={{ $('Decidir etapa').first().json.registrar }}",
               "operator": {
-                "operation": "true",
+                "operation": "notEmpty",
                 "singleValue": true,
-                "type": "boolean"
+                "type": "string"
               },
               "rightValue": ""
             }
@@ -813,18 +797,24 @@
           }
         },
         "options": {}
-      }
+      },
+      "id": "469c1872-f34e-4488-980a-8db3ffb2f130",
+      "name": "Registrar pedido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2624,
+        240
+      ]
     },
     {
-      "id": "0ae26397-0be5-4cdc-a7a9-7face7ea1a07",
-      "name": "Registrar pedido de vendas",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        2840,
-        80
-      ],
       "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "Atendimentos Locacao",
+          "mode": "id",
+          "value": "fhoikGphNXmBqJXl"
+        },
         "columns": {
           "mappingMode": "defineBelow",
           "matchingColumns": [],
@@ -885,34 +875,26 @@
             }
           ],
           "value": {
-            "assunto": "vendas",
+            "assunto": "={{ $('Decidir etapa').first().json.registrar }}",
             "cpf": "",
             "nome": "={{ $('Decidir etapa').first().json.nome }}",
-            "resumo": "=Cliente escolheu Vendas no WhatsApp. Mensagem: {{ $('Decidir etapa').first().json.entrada.slice(0, 300) }}",
+            "resumo": "=Cliente escolheu {{ $('Decidir etapa').first().json.registrarNome }} no WhatsApp. Mensagem: {{ $('Decidir etapa').first().json.entrada.slice(0, 300) }}",
             "status": "aberto",
             "telefone": "={{ $('Decidir etapa').first().json.telefone }}"
           }
         },
-        "dataTableId": {
-          "__rl": true,
-          "cachedResultName": "Atendimentos Locacao",
-          "mode": "id",
-          "value": "fhoikGphNXmBqJXl"
-        },
-        "operation": "insert",
-        "options": {},
-        "resource": "row"
-      }
+        "options": {}
+      },
+      "id": "0ae26397-0be5-4cdc-a7a9-7face7ea1a07",
+      "name": "Registrar pedido da equipe",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2848,
+        80
+      ]
     },
     {
-      "id": "b63128c1-5089-451c-83e4-c49e12cc6432",
-      "name": "Tem mensagens?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        3060,
-        240
-      ],
       "parameters": {
         "conditions": {
           "combinator": "and",
@@ -936,39 +918,45 @@
         },
         "options": {}
       },
+      "id": "b63128c1-5089-451c-83e4-c49e12cc6432",
+      "name": "Tem mensagens?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3056,
+        240
+      ],
       "executeOnce": true
     },
     {
+      "parameters": {
+        "jsCode": "// Uma mensagem por item, na ordem: o WhatsApp recebe primeiro a 1, depois a 2.\nreturn ($('Decidir etapa').first().json.mensagens || []).map((texto) => ({ json: { texto }, pairedItem: { item: 0 } }));\n"
+      },
       "id": "d86c6609-02b8-4e1c-91cd-37e670784fbf",
       "name": "Separar mensagens",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         3280,
-        140
-      ],
-      "parameters": {
-        "jsCode": "// Uma mensagem por item, na ordem: o WhatsApp recebe primeiro a 1, depois a 2.\nreturn ($('Decidir etapa').first().json.mensagens || []).map((texto) => ({ json: { texto }, pairedItem: { item: 0 } }));\n",
-        "language": "javaScript",
-        "mode": "runOnceForAllItems"
-      }
+        144
+      ]
     },
     {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').first().json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}",
+        "textBody": "={{ $json.texto }}",
+        "additionalFields": {}
+      },
       "id": "5c918667-9628-4977-86e9-8360f112c22d",
       "name": "Enviar mensagem introdutória",
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
       "position": [
-        3500,
-        140
+        3504,
+        144
       ],
-      "parameters": {
-        "additionalFields": {},
-        "operation": "send",
-        "phoneNumberId": "={{ $('WhatsApp Trigger').first().json.metadata.phone_number_id }}",
-        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}",
-        "textBody": "={{ $json.texto }}"
-      },
       "webhookId": "41a0917c-89a2-4782-b60e-f2cdc14739e8",
       "credentials": {
         "whatsAppApi": {
@@ -978,14 +966,6 @@
       }
     },
     {
-      "id": "25fdee72-2699-47fd-9665-8a6606198574",
-      "name": "Chamar assistente?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        3720,
-        240
-      ],
       "parameters": {
         "conditions": {
           "combinator": "and",
@@ -1010,6 +990,14 @@
         },
         "options": {}
       },
+      "id": "25fdee72-2699-47fd-9665-8a6606198574",
+      "name": "Chamar assistente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3728,
+        240
+      ],
       "executeOnce": true
     }
   ],
@@ -1273,36 +1261,7 @@
       "main": [
         [
           {
-            "node": "Registrar vendas?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Registrar vendas?": {
-      "main": [
-        [
-          {
-            "node": "Registrar pedido de vendas",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Tem mensagens?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Registrar pedido de vendas": {
-      "main": [
-        [
-          {
-            "node": "Tem mensagens?",
+            "node": "Registrar pedido?",
             "type": "main",
             "index": 0
           }
@@ -1354,6 +1313,35 @@
         [
           {
             "node": "WhatsApp Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar pedido?": {
+      "main": [
+        [
+          {
+            "node": "Registrar pedido da equipe",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem mensagens?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar pedido da equipe": {
+      "main": [
+        [
+          {
+            "node": "Tem mensagens?",
             "type": "main",
             "index": 0
           }
@@ -1420,14 +1408,14 @@
         "Ler mensagens",
         "Decidir etapa",
         "Salvar conversa",
-        "Registrar vendas?",
-        "Registrar pedido de vendas",
+        "Registrar pedido?",
+        "Registrar pedido da equipe",
         "Tem mensagens?",
         "Separar mensagens",
         "Enviar mensagem introdutória",
         "Chamar assistente?"
       ],
-      "description": "Mensagens editadas na aba Mensagens do portal; decide entre boas-vindas, Locação (assistente) e Vendas (corretor)"
+      "description": "Mensagens editadas na aba Mensagens do portal; menu 1 Locação (assistente), 2 Vendas, 3 Financiamento, 4 Atendimento geral (equipe assume)"
     }
   ]
 }

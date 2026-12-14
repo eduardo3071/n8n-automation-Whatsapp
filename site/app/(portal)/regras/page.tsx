@@ -6,7 +6,7 @@ import PainelFinanciamento from '@/components/PainelFinanciamento';
 import ErroApi from '@/components/ErroApi';
 import { lerFinanciamento, lerMensagens, modoDemonstracao } from '@/lib/n8n';
 import { montarSemanas, semanasDemo, type Semana } from '@/lib/financiamento';
-import { ehSetorMensagem, montarMensagens, type Mensagens } from '@/lib/mensagens';
+import { SETORES_MENSAGEM, ehSetorMensagem, montarMensagens, type Mensagens } from '@/lib/mensagens';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,11 +18,17 @@ export default async function RegrasPage({ searchParams }: { searchParams: Promi
 
   // Financiamento: indicadores semanais do Banco Central. Atendimento, Locação e Vendas: mensagens de boas-vindas do WhatsApp.
   let semanas: Semana[] = [];
-  let mensagens: Mensagens | undefined;
+  let mensagens: Mensagens[] = [];
   let erro = '';
   try {
-    if (setor.id === 'financiamento') semanas = modoDemonstracao ? semanasDemo() : montarSemanas(await lerFinanciamento());
-    else if (ehSetorMensagem(setor.id)) mensagens = montarMensagens(await lerMensagens()).find((m) => m.setor === setor.id);
+    // Atendimento mostra também o "Atendimento geral" (opção 4 do menu).
+    const ids: string[] = setor.id === 'atendimento' ? ['atendimento', 'geral'] : [setor.id];
+    const [s, m] = await Promise.all([
+      setor.id === 'financiamento' ? (modoDemonstracao ? semanasDemo() : lerFinanciamento().then(montarSemanas)) : Promise.resolve([]),
+      ids.some(ehSetorMensagem) ? lerMensagens().then(montarMensagens) : Promise.resolve([])
+    ]);
+    semanas = s;
+    mensagens = m.filter((x) => ids.includes(x.setor));
   } catch (e) {
     erro = e instanceof Error ? e.message : 'Erro ao carregar.';
   }
@@ -54,22 +60,34 @@ export default async function RegrasPage({ searchParams }: { searchParams: Promi
 
       {erro && <ErroApi titulo="Não consegui carregar os dados do n8n" mensagem={erro} />}
       {setor.id === 'financiamento' && !erro && <PainelFinanciamento inicial={semanas} demonstracao={modoDemonstracao} />}
-      {mensagens && (
+      {mensagens.length > 0 && (
         <section className="card regras-msg">
           <div className="regras-msg-topo">
             <h2>💬 Mensagens de boas-vindas no WhatsApp</h2>
-            <Link href={`/mensagens?setor=${setor.id}`} className="link-seta">
+            <Link href={`/mensagens?setor=${mensagens[0].setor}`} className="link-seta">
               Ver prévia e editar →
             </Link>
           </div>
-          <div className="regras-msg-baloes">
-            {[mensagens.mensagem1, mensagens.mensagem2].filter((t) => t.trim()).map((t, i) => (
-              <p key={i}>
-                <small>Mensagem {i + 1}</small>
-                {t}
-              </p>
-            ))}
-          </div>
+          {mensagens.map((m) => {
+            const info = SETORES_MENSAGEM.find((x) => x.id === m.setor)!;
+            return (
+              <div key={m.setor} className="regras-msg-grupo">
+                {mensagens.length > 1 && (
+                  <h3>
+                    {info.emoji} {info.nome}
+                  </h3>
+                )}
+                <div className="regras-msg-baloes">
+                  {[m.mensagem1, m.mensagem2].filter((t) => t.trim()).map((t, i) => (
+                    <p key={i}>
+                      <small>Mensagem {i + 1}</small>
+                      {t}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </section>
       )}
 

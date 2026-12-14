@@ -428,7 +428,8 @@ textarea.campo-vazio { border-style: dashed; border-color: #bf8858aa; }
 }
 .msg-passo small { font-weight: 400; color: var(--muted); font-size: .76rem; }
 .msg-passo:hover { border-color: var(--cor); }
-.msg-ramos { flex-direction: column; align-items: stretch !important; }
+.msg-ramos { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch !important; }
+@media (max-width: 560px) { .msg-ramos { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
   .msg-passos { flex-direction: column; align-items: stretch; }
   .msg-passos > li:not(:last-child)::after { content: '↓'; margin: 0 0 0 10px; }
@@ -521,3 +522,12 @@ textarea.campo-vazio { border-style: dashed; border-color: #bf8858aa; }
 .regras-msg-baloes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 .regras-msg-baloes p { margin: 0; white-space: pre-wrap; background: var(--superficie-2); border-radius: 12px; padding: 10px 12px; font-size: .9rem; }
 .regras-msg-baloes small { display: block; color: var(--muted); font-weight: 700; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+
+/* Texto corrido pequeno: no Windows, o "a" da PGF Now em corpo pequeno parece "u".
+   A prévia do WhatsApp usa a fonte do sistema (como o app de verdade) e os textos explicativos pequenos também. */
+.zap, .msg-quando dd, .msg-passo small, .regras-msg-baloes p, .fin-card p {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+.regras-msg-grupo { display: grid; gap: 8px; }
+.regras-msg-grupo h3 { margin: 4px 0 0; font-size: .95rem; }
+.msg-fluxo .org-ferramentas { margin-top: 14px; }
