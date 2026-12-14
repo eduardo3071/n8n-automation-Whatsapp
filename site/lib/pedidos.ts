@@ -26,6 +26,7 @@ export const ASSUNTOS: Record<string, { nome: string; emoji: string }> = {
   manutencao: { nome: 'Manutenção', emoji: '🛠️' },
   rescisao: { nome: 'Rescisão', emoji: '📦' },
   interesse: { nome: 'Quer alugar', emoji: '✨' },
+  vendas: { nome: 'Vendas (WhatsApp)', emoji: '🏡' },
   outro: { nome: 'Outro', emoji: '💬' }
 };
 

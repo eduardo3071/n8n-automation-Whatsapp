@@ -1,6 +1,8 @@
 import 'server-only';
 import { normalizaStatus, type Pedido } from './pedidos';
 import type { Registro } from './organizacao';
+import type { Registro as RegistroMensagem } from './mensagens';
+import type { RegistroSemana } from './financiamento';
 
 // Fala com o workflow "API Portal da Equipe Essense" no n8n.
 // O token fica só no servidor (variáveis da Vercel); o navegador nunca o vê.
@@ -115,4 +117,51 @@ export async function gravarSecao(input: { secao: string; conteudo: string; edit
     cache: 'no-store'
   });
   if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao salvar.`);
+}
+
+// ---------- Mensagens do WhatsApp (aba "Mensagens") ----------
+
+function linhas(text: string): Record<string, unknown>[] {
+  const data: unknown = text ? JSON.parse(text) : [];
+  const rows = Array.isArray(data) ? data : [data];
+  return rows.filter((r): r is Record<string, unknown> => !!r && typeof r === 'object');
+}
+
+export async function lerMensagens(): Promise<RegistroMensagem[]> {
+  if (!BASE) return [];
+  const res = await fetch(`${BASE}/mensagens`, { headers: headers(), cache: 'no-store' });
+  if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao ler as mensagens.`);
+  return linhas(await res.text())
+    .filter((r) => typeof r.setor === 'string')
+    .map((r) => ({
+      setor: String(r.setor),
+      mensagem1: String(r.mensagem1 ?? ''),
+      mensagem2: String(r.mensagem2 ?? ''),
+      editadoPor: String(r.editadoPor ?? ''),
+      updatedAt: String(r.updatedAt ?? r.createdAt ?? '')
+    }));
+}
+
+export async function gravarMensagens(input: { setor: string; mensagem1: string; mensagem2: string; editadoPor: string }) {
+  if (!BASE) throw new Error('Modo demonstração: configure N8N_API_URL e N8N_API_TOKEN na Vercel para salvar.');
+  const res = await fetch(`${BASE}/mensagens-salvar`, { method: 'POST', headers: headers(), body: JSON.stringify(input), cache: 'no-store' });
+  if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao salvar.`);
+}
+
+// ---------- Indicadores de financiamento ----------
+
+export async function lerFinanciamento(): Promise<RegistroSemana[]> {
+  if (!BASE) return [];
+  const res = await fetch(`${BASE}/financiamento`, { headers: headers(), cache: 'no-store' });
+  if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao ler os indicadores.`);
+  return linhas(await res.text())
+    .filter((r) => typeof r.dados === 'string')
+    .map((r) => ({ referencia: String(r.referencia ?? ''), dados: String(r.dados), resumo: String(r.resumo ?? '') }));
+}
+
+/** Pede ao n8n para buscar os dados no Banco Central agora (leva uns 20 a 60 segundos). */
+export async function atualizarFinanciamento() {
+  if (!BASE) throw new Error('Modo demonstração: configure o n8n na Vercel para buscar os dados.');
+  const res = await fetch(`${BASE}/financiamento-atualizar`, { method: 'POST', headers: headers(), body: '{}', cache: 'no-store', signal: AbortSignal.timeout(110_000) });
+  if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao atualizar os indicadores.`);
 }

@@ -6,6 +6,22 @@ import { workflow, node, trigger, newCredential, expr } from '@n8n/workflow-sdk'
 const TABLE = { __rl: true, mode: 'id', value: 'fhoikGphNXmBqJXl', cachedResultName: 'Atendimentos Locacao' } as const;
 // Aba "Organização" do portal: uma linha por seção (secao, conteudo em JSON, editadoPor).
 const ORG = { __rl: true, mode: 'id', value: 'Zp9iXXJZnL14pvxF', cachedResultName: 'Organizacao Portal' } as const;
+// Aba "Mensagens" do portal: textos de boas-vindas do WhatsApp (setor, mensagem1, mensagem2, editadoPor).
+const MSG = { __rl: true, mode: 'id', value: 'CO0pKhVYSQudPPCR', cachedResultName: 'Mensagens WhatsApp' } as const;
+// Painel de Financiamento: uma linha por semana (referencia, dados em JSON, resumo). Preenchida pelo workflow semanal.
+const FIN = { __rl: true, mode: 'id', value: '7RglgU6rxu6Y1AkC', cachedResultName: 'Indicadores Financiamento' } as const;
+
+function webhook(name: string, httpMethod: string, path: string, responseData: string) {
+  return trigger({
+    type: 'n8n-nodes-base.webhook',
+    version: 2.2,
+    config: {
+      name,
+      parameters: { httpMethod, path, authentication: 'headerAuth', responseMode: 'lastNode', responseData },
+      credentials: { httpHeaderAuth: newCredential('Portal Equipe API') }
+    }
+  });
+}
 
 const listarPedidos = trigger({
   type: 'n8n-nodes-base.webhook',
@@ -161,6 +177,62 @@ const gravarOrganizacao = node({
   }
 });
 
+const listarMensagens = webhook('GET mensagens', 'GET', 'portal-equipe/mensagens', 'allEntries');
+
+const lerMensagens = node({
+  type: 'n8n-nodes-base.dataTable',
+  version: 1.1,
+  config: {
+    name: 'Ler mensagens',
+    alwaysOutputData: true,
+    parameters: { resource: 'row', operation: 'get', dataTableId: MSG, returnAll: true }
+  }
+});
+
+const salvarMensagens = webhook('POST mensagens', 'POST', 'portal-equipe/mensagens-salvar', 'firstEntryJson');
+
+const gravarMensagens = node({
+  type: 'n8n-nodes-base.dataTable',
+  version: 1.1,
+  config: {
+    name: 'Salvar mensagens',
+    parameters: {
+      resource: 'row',
+      operation: 'upsert',
+      dataTableId: MSG,
+      matchType: 'allConditions',
+      filters: {
+        conditions: [{ keyName: 'setor', condition: 'eq', keyValue: expr('{{ $json.body.setor }}') }]
+      },
+      columns: {
+        mappingMode: 'defineBelow',
+        value: {
+          setor: expr('{{ $json.body.setor }}'),
+          mensagem1: expr('{{ $json.body.mensagem1 }}'),
+          mensagem2: expr("{{ $json.body.mensagem2 ?? '' }}"),
+          editadoPor: expr("{{ $json.body.editadoPor ?? '' }}")
+        },
+        matchingColumns: [],
+        schema: ['setor', 'mensagem1', 'mensagem2', 'editadoPor'].map((id) => ({
+          id, displayName: id, required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true
+        }))
+      }
+    }
+  }
+});
+
+const listarFinanciamento = webhook('GET financiamento', 'GET', 'portal-equipe/financiamento', 'allEntries');
+
+const lerFinanciamento = node({
+  type: 'n8n-nodes-base.dataTable',
+  version: 1.1,
+  config: {
+    name: 'Ler indicadores',
+    alwaysOutputData: true,
+    parameters: { resource: 'row', operation: 'get', dataTableId: FIN, returnAll: true }
+  }
+});
+
 export default workflow('api-portal-equipe', 'API Portal da Equipe Essense')
   .add(listarPedidos)
   .to(lerTabela)
@@ -169,4 +241,10 @@ export default workflow('api-portal-equipe', 'API Portal da Equipe Essense')
   .add(listarOrganizacao)
   .to(lerOrganizacao)
   .add(salvarOrganizacao)
-  .to(gravarOrganizacao);
+  .to(gravarOrganizacao)
+  .add(listarMensagens)
+  .to(lerMensagens)
+  .add(salvarMensagens)
+  .to(gravarMensagens)
+  .add(listarFinanciamento)
+  .to(lerFinanciamento);

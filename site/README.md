@@ -6,7 +6,8 @@ Site interno para as equipes de **Locação, Vendas, Financiamento e Atendimento
 |---|---|
 | **Início** | resumo do dia, pedidos esperando alguém, atalhos por setor |
 | **Pedidos** | pedidos que o assistente do WhatsApp registrou; mudar status, responsável e observação; abrir conversa no WhatsApp |
-| **Regras** | base de regras por setor (Locação, Vendas, Financiamento e Atendimento) |
+| **Regras** | base de regras por setor; em Financiamento, painel semanal com Selic, TR, IPCA, poupança e taxas de cada banco (Banco Central) |
+| **Mensagens** | textos das 2 primeiras mensagens do WhatsApp em Atendimento, Locação e Vendas; editáveis no site, com prévia de celular e botão Copiar |
 | **Organização** | contatos e ramais, para onde direcionar o cliente, responsabilidades, régua de cobrança, taxas, horários e pendências; editável no próprio site |
 | **Painel** | números: total, por status, por dia, por assunto, por responsável |
 | **Links** | atalhos dos sistemas e contatos internos |
@@ -15,7 +16,7 @@ Feito em Next.js, publicado na Vercel. Os dados vêm do workflow **API Portal da
 O token do n8n fica só no servidor da Vercel; o navegador dos funcionários nunca o vê.
 
 ```
-navegador ──senha da equipe──▶ Vercel (Next.js) ──token──▶ n8n webhook ──▶ tabelas Atendimentos Locacao e Organizacao Portal
+navegador ──senha da equipe──▶ Vercel (Next.js) ──token──▶ n8n webhook ──▶ tabelas do n8n (pedidos, organização, mensagens, indicadores)
 ```
 
 ## 1. Preparar o n8n
@@ -63,6 +64,29 @@ A aba **Organização** não precisa de GitHub: qualquer pessoa da equipe edita 
 (escreve o nome no topo → **Editar** na seção → **Salvar**). Cada seção fica salva na tabela
 **Organizacao Portal** do n8n (endpoints `GET /organizacao` e `POST /organizacao-salvar`).
 Se duas pessoas editarem a mesma seção ao mesmo tempo, o site avisa em vez de apagar a alteração da outra.
+
+### Mensagens do WhatsApp (aba Mensagens)
+
+Também editadas pelo site. Ficam na tabela **Mensagens WhatsApp** (uma linha por setor:
+`atendimento`, `locacao`, `vendas`) via `GET /mensagens` e `POST /mensagens-salvar`.
+O assistente do WhatsApp lê essa tabela a cada mensagem recebida, então a mudança vale na conversa seguinte:
+
+1. Primeiro contato (ou mais de 24 h sem conversa, ou o cliente digita "menu") → mensagens 1 e 2 de **Atendimento**.
+2. Cliente escolhe **1/Locação** → mensagens de **Locação**, e o assistente passa a responder as dúvidas.
+3. Cliente escolhe **2/Vendas** → mensagens de **Vendas**, o assistente fica quieto e cria um pedido "Vendas (WhatsApp)" na aba Pedidos.
+
+O setor escolhido por cada telefone fica na tabela **Conversas WhatsApp**.
+Variáveis aceitas: `{saudacao}` (Bom dia/Boa tarde/Boa noite) e `{nome}` (primeiro nome do perfil do WhatsApp).
+
+### Indicadores de Financiamento (aba Regras → Financiamento)
+
+O workflow **Indicadores de Financiamento (semanal)** ([`../workflows/indicadores-financiamento.ts`](../workflows/indicadores-financiamento.ts))
+roda toda segunda às 07:40 (horário de Brasília): busca no Banco Central a Selic (SGS 432), TR (7811), IPCA 12 meses (13522),
+poupança (195) e as taxas de financiamento imobiliário de cada banco, pede a uma IA um resumo do que mudou e grava uma linha
+por semana na tabela **Indicadores Financiamento** (`GET /financiamento`). O botão **Atualizar agora** do painel chama
+`POST /financiamento-atualizar` e refaz a semana atual na hora. As taxas por banco saem com cerca de 1 mês de atraso no Banco Central.
+
+### Arquivos
 
 Edite pelo próprio GitHub (ícone de lápis), faça *commit* e a Vercel publica sozinha.
 Não coloque senhas nesses arquivos: o repositório é público.
