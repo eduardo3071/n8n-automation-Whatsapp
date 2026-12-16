@@ -19,7 +19,7 @@ Responde dúvidas de inquilinos e interessados com as regras da empresa e regist
    - Imagem → baixa e descreve (útil para fotos de vazamentos, infiltrações etc.).
    - Vídeo, documento e outros → pede para o cliente mandar texto, áudio ou foto.
 3. **WhatsApp Assistant** responde com as regras de locação (prazos, garantias, documentos, vistoria, manutenção, boleto, reajuste, renovação), lembrando as últimas 10 mensagens de cada número.
-4. Quando o cliente pede **2ª via de boleto, manutenção, rescisão, quer alugar** ou falar com uma pessoa, o assistente pede nome completo ou CPF e usa a ferramenta **Registrar atendimento**, que grava o pedido na tabela **Atendimentos Locacao** do n8n (telefone, nome, CPF, assunto, resumo, status).
+4. Quando o cliente pede **2ª via de boleto, manutenção, rescisão, quer alugar** ou falar com uma pessoa, o assistente pede nome completo ou CPF e usa a ferramenta **Registrar atendimento**, que grava o pedido na tabela `pedidos` do Supabase (telefone, nome, CPF, assunto, resumo, status).
 5. **Send WhatsApp Reply** envia a resposta. Se a IA falhar, **Avisar falha** pede ao cliente para tentar de novo em alguns minutos.
 
 ## Modelos
@@ -35,6 +35,7 @@ Um servidor Ollama próprio na Oracle foi testado e descartado: era ~80 vezes ma
 | WhatsApp OAuth account | WhatsApp Trigger |
 | WhatsApp account | Get Voice/Image URL, Download Voice/Image, Send WhatsApp Reply, Reply Media Not Supported, Avisar falha |
 | Gateway credits (automática) | Modelo OpenAI, Transcribe Voice Note, Describe Image |
+| Supabase account | Ler conversa, Ler mensagens, Salvar conversa, Registrar pedido da equipe, Registrar atendimento; Histórico e Salvar semana (indicadores) |
 
 ## Antes de ir para produção
 
@@ -48,7 +49,7 @@ Feito em 07/12/2026: o assistente atende pelo número oficial **(11) 4748-8349**
 ## Portal da Equipe
 
 Site interno com os pedidos do WhatsApp, regras por setor, painel de números e links. Guia de publicação em [`site/README.md`](site/README.md).
-A tabela **Atendimentos Locacao** ganhou as colunas `responsavel` e `observacao`, preenchidas pelo portal.
+Os dados (pedidos, conversas, mensagens, organização e indicadores) ficam no Supabase, projeto `n8n-whatsapp`; o schema está em [`supabase/schema.sql`](supabase/schema.sql). As colunas `responsavel` e `observacao` dos pedidos são preenchidas pelo portal.
 
 ## Sistemas ligados
 

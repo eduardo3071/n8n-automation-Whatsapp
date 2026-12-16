@@ -70,13 +70,13 @@ Para tirar o acesso de alguém, troque `SITE_PASSWORD` na Vercel e faça *Redepl
 
 A aba **Organização** não precisa de GitHub: qualquer pessoa da equipe edita pelo site
 (escreve o nome no topo → **Editar** na seção → **Salvar**). Cada seção fica salva na tabela
-**Organizacao Portal** do n8n (endpoints `GET /organizacao` e `POST /organizacao-salvar`).
+`organizacao` do Supabase (no modo antigo, na tabela **Organizacao Portal** do n8n).
 Se duas pessoas editarem a mesma seção ao mesmo tempo, o site avisa em vez de apagar a alteração da outra.
 
 ### Mensagens do WhatsApp (aba Mensagens)
 
-Também editadas pelo site. Ficam na tabela **Mensagens WhatsApp** (uma linha por setor:
-`atendimento`, `locacao`, `vendas`, `financiamento`, `geral`) via `GET /mensagens` e `POST /mensagens-salvar`.
+Também editadas pelo site. Ficam na tabela `mensagens_whatsapp` do Supabase (uma linha por setor:
+`atendimento`, `locacao`, `vendas`, `financiamento`, `geral`).
 O assistente do WhatsApp lê essa tabela a cada mensagem recebida, então a mudança vale na conversa seguinte:
 
 1. Primeiro contato (ou mais de 24 h sem conversa, ou o cliente digita "menu") → mensagens 1 e 2 de **Atendimento**.
@@ -84,7 +84,7 @@ O assistente do WhatsApp lê essa tabela a cada mensagem recebida, então a muda
 3. Cliente escolhe **2/Vendas**, **3/Financiamento** ou **4/Atendimento geral** → mensagens do setor; o assistente fica quieto
    e cria um pedido na aba Pedidos (assunto `vendas`, `financiamento` ou `atendimento`) para alguém da equipe continuar a conversa.
 
-O setor escolhido por cada telefone fica na tabela **Conversas WhatsApp**.
+O setor escolhido por cada telefone fica na tabela `conversas` do Supabase.
 Variáveis aceitas: `{saudacao}` (Bom dia/Boa tarde/Boa noite) e `{nome}` (primeiro nome do perfil do WhatsApp).
 
 ### Indicadores de Financiamento (aba Regras → Financiamento)
@@ -92,8 +92,8 @@ Variáveis aceitas: `{saudacao}` (Bom dia/Boa tarde/Boa noite) e `{nome}` (prime
 O workflow **Indicadores de Financiamento (semanal)** ([`../workflows/indicadores-financiamento.ts`](../workflows/indicadores-financiamento.ts))
 roda toda segunda às 07:40 (horário de Brasília): busca no Banco Central a Selic (SGS 432), TR (7811), IPCA 12 meses (13522),
 poupança (195) e as taxas de financiamento imobiliário de cada banco, pede a uma IA um resumo do que mudou e grava uma linha
-por semana na tabela **Indicadores Financiamento** (`GET /financiamento`). O botão **Atualizar agora** do painel chama
-`POST /financiamento-atualizar` e refaz a semana atual na hora. As taxas por banco saem com cerca de 1 mês de atraso no Banco Central.
+por semana na tabela `indicadores_financiamento` do Supabase. O botão **Atualizar agora** do painel chama
+o webhook `POST /financiamento-atualizar` desse workflow e refaz a semana atual na hora. As taxas por banco saem com cerca de 1 mês de atraso no Banco Central.
 
 ### Arquivos
 

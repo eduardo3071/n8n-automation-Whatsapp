@@ -429,91 +429,41 @@
     },
     {
       "parameters": {
-        "descriptionType": "manual",
         "toolDescription": "Registra um pedido do cliente para o setor administrativo de locação (2ª via de boleto, manutenção, rescisão ou outro assunto que precise de um atendente). Use uma vez por pedido, depois de obter o nome completo ou o CPF.",
-        "dataTableId": {
-          "__rl": true,
-          "cachedResultName": "Atendimentos Locacao",
-          "mode": "id",
-          "value": "fhoikGphNXmBqJXl"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "schema": [
+        "method": "POST",
+        "url": "https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/pedidos?select=id,status",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
             {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "telefone",
-              "id": "telefone",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "nome",
-              "id": "nome",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "cpf",
-              "id": "cpf",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "assunto",
-              "id": "assunto",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "resumo",
-              "id": "resumo",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "status",
-              "id": "status",
-              "required": false,
-              "type": "string"
+              "name": "Prefer",
+              "value": "return=representation"
             }
-          ],
-          "value": {
-            "assunto": "={{ $fromAI('assunto', 'Um destes: boleto, manutencao, rescisao, interesse, outro', 'string') }}",
-            "cpf": "={{ $fromAI('cpf', 'CPF do titular, ou vazio se não informado', 'string') }}",
-            "nome": "={{ $fromAI('nome', 'Nome completo do titular, ou vazio se não informado', 'string') }}",
-            "resumo": "={{ $fromAI('resumo', 'Resumo objetivo do pedido; comece com URGENTE se houver risco', 'string') }}",
-            "status": "aberto",
-            "telefone": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}"
-          }
+          ]
         },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefone: $('WhatsApp Trigger').first().json.messages[0].from, nome: $fromAI('nome', 'Nome completo do titular, ou vazio se não informado', 'string'), cpf: $fromAI('cpf', 'CPF do titular, ou vazio se não informado', 'string'), assunto: $fromAI('assunto', 'Um destes: boleto, manutencao, rescisao, interesse, outro', 'string'), resumo: $fromAI('resumo', 'Resumo objetivo do pedido; comece com URGENTE se houver risco', 'string'), status: 'aberto' }) }}",
         "options": {}
       },
       "id": "bc9397b6-36b2-4c31-bf51-97e7d36e0ce7",
       "name": "Registrar atendimento",
-      "type": "n8n-nodes-base.dataTableTool",
-      "typeVersion": 1.1,
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
       "position": [
         3024,
         432
-      ]
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      }
     },
     {
       "parameters": {
@@ -632,56 +582,82 @@
     },
     {
       "parameters": {
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "cachedResultName": "Conversas WhatsApp",
-          "mode": "id",
-          "value": "v3mfOS0FrXjsvqdj"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
+        "url": "https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/conversas",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
             {
-              "keyName": "telefone",
-              "keyValue": "={{ $('WhatsApp Trigger').first().json.messages[0].from }}"
+              "name": "select",
+              "value": "telefone,nome,setor,ultimoContato:ultimo_contato"
+            },
+            {
+              "name": "telefone",
+              "value": "=eq.{{ $('WhatsApp Trigger').first().json.messages[0].from }}"
             }
           ]
         },
-        "returnAll": true
+        "options": {}
       },
       "id": "a01905d2-14fc-4cf4-b928-c01e53368466",
       "name": "Ler conversa",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         1744,
         240
       ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      },
       "alwaysOutputData": true,
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "cachedResultName": "Mensagens WhatsApp",
-          "mode": "id",
-          "value": "CO0pKhVYSQudPPCR"
+        "url": "https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/mensagens_whatsapp",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "setor,mensagem1,mensagem2"
+            }
+          ]
         },
-        "returnAll": true
+        "options": {}
       },
       "id": "4dd3f905-399d-42ad-984d-411e4ea355cf",
       "name": "Ler mensagens",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         1968,
         240
       ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      },
       "alwaysOutputData": true,
-      "executeOnce": true
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
@@ -698,80 +674,44 @@
     },
     {
       "parameters": {
-        "operation": "upsert",
-        "dataTableId": {
-          "__rl": true,
-          "cachedResultName": "Conversas WhatsApp",
-          "mode": "id",
-          "value": "v3mfOS0FrXjsvqdj"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": [
+        "method": "POST",
+        "url": "https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/conversas?on_conflict=telefone",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
             {
-              "keyName": "telefone",
-              "keyValue": "={{ $('Decidir etapa').first().json.telefone }}"
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
             }
           ]
         },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "matchingColumns": [],
-          "schema": [
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "telefone",
-              "id": "telefone",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "nome",
-              "id": "nome",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "setor",
-              "id": "setor",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "ultimoContato",
-              "id": "ultimoContato",
-              "required": false,
-              "type": "string"
-            }
-          ],
-          "value": {
-            "nome": "={{ $('Decidir etapa').first().json.nome }}",
-            "setor": "={{ $('Decidir etapa').first().json.setor }}",
-            "telefone": "={{ $('Decidir etapa').first().json.telefone }}",
-            "ultimoContato": "={{ $('Decidir etapa').first().json.ultimoContato }}"
-          }
-        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefone: $('Decidir etapa').first().json.telefone, nome: $('Decidir etapa').first().json.nome, setor: $('Decidir etapa').first().json.setor, ultimo_contato: $('Decidir etapa').first().json.ultimoContato }) }}",
         "options": {}
       },
       "id": "b2c51b05-8b65-4bcb-8358-ef04b0f1f5bc",
       "name": "Salvar conversa",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         2400,
         240
-      ]
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
@@ -809,90 +749,44 @@
     },
     {
       "parameters": {
-        "dataTableId": {
-          "__rl": true,
-          "cachedResultName": "Atendimentos Locacao",
-          "mode": "id",
-          "value": "fhoikGphNXmBqJXl"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "matchingColumns": [],
-          "schema": [
+        "method": "POST",
+        "url": "https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/pedidos?select=id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
             {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "telefone",
-              "id": "telefone",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "nome",
-              "id": "nome",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "cpf",
-              "id": "cpf",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "assunto",
-              "id": "assunto",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "resumo",
-              "id": "resumo",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "status",
-              "id": "status",
-              "required": false,
-              "type": "string"
+              "name": "Prefer",
+              "value": "return=representation"
             }
-          ],
-          "value": {
-            "assunto": "={{ $('Decidir etapa').first().json.registrar }}",
-            "cpf": "",
-            "nome": "={{ $('Decidir etapa').first().json.nome }}",
-            "resumo": "=Cliente escolheu {{ $('Decidir etapa').first().json.registrarNome }} no WhatsApp. Mensagem: {{ $('Decidir etapa').first().json.entrada.slice(0, 300) }}",
-            "status": "aberto",
-            "telefone": "={{ $('Decidir etapa').first().json.telefone }}"
-          }
+          ]
         },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefone: $('Decidir etapa').first().json.telefone, nome: $('Decidir etapa').first().json.nome, cpf: '', assunto: $('Decidir etapa').first().json.registrar, resumo: 'Cliente escolheu ' + $('Decidir etapa').first().json.registrarNome + ' no WhatsApp. Mensagem: ' + String($('Decidir etapa').first().json.entrada || '').slice(0, 300), status: 'aberto' }) }}",
         "options": {}
       },
       "id": "0ae26397-0be5-4cdc-a7a9-7face7ea1a07",
       "name": "Registrar pedido da equipe",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         2848,
         80
-      ]
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "parameters": {
@@ -1388,7 +1282,7 @@
         "Send WhatsApp Reply",
         "Avisar falha"
       ],
-      "description": "Responde com as regras de locação da Essense e registra pedidos para o setor administrativo"
+      "description": "Responde com as regras de locação e registra pedidos no Supabase (tabela pedidos)"
     },
     {
       "id": "785e481e-bc34-431d-b257-d3a8311d728d",
@@ -1415,7 +1309,7 @@
         "Enviar mensagem introdutória",
         "Chamar assistente?"
       ],
-      "description": "Mensagens editadas na aba Mensagens do portal; menu 1 Locação (assistente), 2 Vendas, 3 Financiamento, 4 Atendimento geral (equipe assume)"
+      "description": "Mensagens e conversas no Supabase; menu 1 Locação (assistente), 2 Vendas, 3 Financiamento, 4 Atendimento geral"
     }
   ]
 }

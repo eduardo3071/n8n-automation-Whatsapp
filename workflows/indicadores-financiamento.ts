@@ -2,9 +2,10 @@ import { workflow, node, trigger, languageModel, newCredential, expr } from '@n8
 
 // Indicadores de financiamento: toda segunda às 07:40 (e pelo botão do portal) busca no Banco Central
 // Selic, TR, IPCA, poupança e as taxas de financiamento imobiliário de cada banco, escreve um resumo
-// e grava na tabela "Indicadores Financiamento", lida pela aba Regras > Financiamento do portal.
+// e grava na tabela indicadores_financiamento do Supabase, lida pela aba Regras > Financiamento do portal.
 
-const HIST = { __rl: true, mode: 'id', value: '7RglgU6rxu6Y1AkC', cachedResultName: 'Indicadores Financiamento' };
+const SUPABASE = 'https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/indicadores_financiamento';
+const CRED_SUPABASE = { supabaseApi: { id: 'yogbsyqHWH75cAeU', name: 'Supabase account' } };
 
 const semanal = trigger({
   type: 'n8n-nodes-base.scheduleTrigger',
@@ -102,13 +103,23 @@ const poupanca = node({
 });
 
 const historico = node({
-  type: 'n8n-nodes-base.dataTable',
-  version: 1.1,
+  type: 'n8n-nodes-base.httpRequest',
+  version: 4.2,
   config: {
     name: 'Histórico',
     executeOnce: true,
     alwaysOutputData: true,
-    parameters: { resource: 'row', operation: 'get', dataTableId: HIST, returnAll: true }
+    retryOnFail: true,
+    maxTries: 3,
+    waitBetweenTries: 2000,
+    parameters: {
+      method: 'GET',
+      url: SUPABASE + '?select=referencia,dados&order=referencia.desc&limit=5',
+      authentication: 'predefinedCredentialType',
+      nodeCredentialType: 'supabaseApi',
+      options: {}
+    },
+    credentials: CRED_SUPABASE
   }
 });
 
@@ -142,36 +153,31 @@ const resumo = node({
 });
 
 const salvar = node({
-  type: 'n8n-nodes-base.dataTable',
-  version: 1.1,
+  type: 'n8n-nodes-base.httpRequest',
+  version: 4.2,
   config: {
     name: 'Salvar semana',
+    retryOnFail: true,
+    maxTries: 3,
+    waitBetweenTries: 2000,
     parameters: {
-      resource: 'row',
-      operation: 'upsert',
-      dataTableId: HIST,
-      matchType: 'allConditions',
-      filters: { conditions: [{ keyName: 'referencia', condition: 'eq', keyValue: expr("{{ $('Montar dados').first().json.referencia }}") }] },
-      columns: {
-        mappingMode: 'defineBelow',
-        value: {
-          referencia: expr("{{ $('Montar dados').first().json.referencia }}"),
-          dados: expr("{{ $('Montar dados').first().json.dados }}"),
-          resumo: expr("{{ $json.text ?? '' }}")
-        },
-        matchingColumns: [],
-        schema: [
-          { id: 'referencia', displayName: 'referencia', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
-          { id: 'dados', displayName: 'dados', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true },
-          { id: 'resumo', displayName: 'resumo', required: false, defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true }
-        ]
-      },
+      method: 'POST',
+      url: SUPABASE + '?on_conflict=referencia',
+      authentication: 'predefinedCredentialType',
+      nodeCredentialType: 'supabaseApi',
+      sendHeaders: true,
+      specifyHeaders: 'keypair',
+      headerParameters: { parameters: [{ name: 'Prefer', value: 'resolution=merge-duplicates,return=representation' }] },
+      sendBody: true,
+      contentType: 'json',
+      specifyBody: 'json',
+      jsonBody: expr("{{ JSON.stringify({ referencia: $('Montar dados').first().json.referencia, dados: $('Montar dados').first().json.dados, resumo: $json.text ?? '' }) }}"),
       options: {}
-    }
+    },
+    credentials: CRED_SUPABASE
   }
 });
 
-// No n8n: id zqToXFLlXJnU4JNN, fuso America/Sao_Paulo, modelo pelos créditos de IA do n8n.
 export default workflow('indicadores-financiamento', 'Indicadores de Financiamento (semanal)')
   .add(semanal)
   .to(taxas)
