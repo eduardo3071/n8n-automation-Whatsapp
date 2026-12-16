@@ -3,15 +3,18 @@ import { normalizaStatus, type Pedido } from './pedidos';
 import type { Registro } from './organizacao';
 import type { Registro as RegistroMensagem } from './mensagens';
 import type { RegistroSemana } from './financiamento';
+import * as banco from './supabase';
 
-// Fala com o workflow "API Portal da Equipe Essense" no n8n.
-// O token fica só no servidor (variáveis da Vercel); o navegador nunca o vê.
+// Dados do portal. Com SUPABASE_URL e SUPABASE_SECRET_KEY na Vercel, tudo é lido e gravado no Supabase
+// (lib/supabase.ts). Sem elas, usa o workflow "API Portal da Equipe Essense" no n8n (modo antigo).
+// O botão "Atualizar agora" dos indicadores continua chamando o n8n, que busca os dados no Banco Central.
+// Os tokens ficam só no servidor (variáveis da Vercel); o navegador nunca os vê.
 
 const BASE = process.env.N8N_API_URL?.replace(/\/+$/, '');
 const HEADER = process.env.N8N_API_HEADER || 'X-Portal-Token';
 const TOKEN = process.env.N8N_API_TOKEN || '';
 
-export const modoDemonstracao = !BASE;
+export const modoDemonstracao = !BASE && !banco.usaSupabase;
 
 function headers(): HeadersInit {
   return { [HEADER]: TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -35,6 +38,7 @@ function paraPedido(r: Record<string, unknown>): Pedido {
 }
 
 export async function listarPedidos(): Promise<Pedido[]> {
+  if (banco.usaSupabase) return banco.listarPedidos();
   if (!BASE) return demo();
   const res = await fetch(`${BASE}/pedidos`, { headers: headers(), cache: 'no-store' });
   if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao listar os pedidos.`);
@@ -48,6 +52,7 @@ export async function listarPedidos(): Promise<Pedido[]> {
 }
 
 export async function atualizarPedido(input: { id: number; status: string; responsavel: string; observacao: string }) {
+  if (banco.usaSupabase) return banco.atualizarPedido(input);
   if (!BASE) throw new Error('Modo demonstração: configure N8N_API_URL para salvar.');
   const res = await fetch(`${BASE}/atualizar`, {
     method: 'POST',
@@ -92,6 +97,7 @@ function demo(): Pedido[] {
 // ---------- Organização interna (aba "Organização") ----------
 
 export async function lerOrganizacao(): Promise<Registro[]> {
+  if (banco.usaSupabase) return banco.lerOrganizacao();
   if (!BASE) return [];
   const res = await fetch(`${BASE}/organizacao`, { headers: headers(), cache: 'no-store' });
   if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao ler a organização.`);
@@ -109,6 +115,7 @@ export async function lerOrganizacao(): Promise<Registro[]> {
 }
 
 export async function gravarSecao(input: { secao: string; conteudo: string; editadoPor: string }) {
+  if (banco.usaSupabase) return banco.gravarSecao(input);
   if (!BASE) throw new Error('Modo demonstração: configure N8N_API_URL e N8N_API_TOKEN na Vercel para salvar.');
   const res = await fetch(`${BASE}/organizacao-salvar`, {
     method: 'POST',
@@ -128,6 +135,7 @@ function linhas(text: string): Record<string, unknown>[] {
 }
 
 export async function lerMensagens(): Promise<RegistroMensagem[]> {
+  if (banco.usaSupabase) return banco.lerMensagens();
   if (!BASE) return [];
   const res = await fetch(`${BASE}/mensagens`, { headers: headers(), cache: 'no-store' });
   if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao ler as mensagens.`);
@@ -143,6 +151,7 @@ export async function lerMensagens(): Promise<RegistroMensagem[]> {
 }
 
 export async function gravarMensagens(input: { setor: string; mensagem1: string; mensagem2: string; editadoPor: string }) {
+  if (banco.usaSupabase) return banco.gravarMensagens(input);
   if (!BASE) throw new Error('Modo demonstração: configure N8N_API_URL e N8N_API_TOKEN na Vercel para salvar.');
   const res = await fetch(`${BASE}/mensagens-salvar`, { method: 'POST', headers: headers(), body: JSON.stringify(input), cache: 'no-store' });
   if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao salvar.`);
@@ -151,6 +160,7 @@ export async function gravarMensagens(input: { setor: string; mensagem1: string;
 // ---------- Indicadores de financiamento ----------
 
 export async function lerFinanciamento(): Promise<RegistroSemana[]> {
+  if (banco.usaSupabase) return banco.lerFinanciamento();
   if (!BASE) return [];
   const res = await fetch(`${BASE}/financiamento`, { headers: headers(), cache: 'no-store' });
   if (!res.ok) throw new Error(`O n8n respondeu ${res.status} ao ler os indicadores.`);

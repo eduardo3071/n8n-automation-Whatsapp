@@ -12,12 +12,17 @@ Site interno para as equipes de **Locação, Vendas, Financiamento e Atendimento
 | **Painel** | números: total, por status, por dia, por assunto, por responsável |
 | **Links** | atalhos dos sistemas e contatos internos |
 
-Feito em Next.js, publicado na Vercel. Os dados vêm do workflow **API Portal da Equipe Essense** no n8n.
-O token do n8n fica só no servidor da Vercel; o navegador dos funcionários nunca o vê.
+Feito em Next.js, publicado na Vercel. Os dados ficam no **Supabase** (projeto `n8n-whatsapp`), em tabelas sem nenhum acesso
+público: só o servidor do portal e o n8n entram, com a Secret key. O navegador dos funcionários nunca vê a chave.
 
 ```
-navegador ──senha da equipe──▶ Vercel (Next.js) ──token──▶ n8n webhook ──▶ tabelas do n8n (pedidos, organização, mensagens, indicadores)
+navegador ──senha da equipe──▶ Vercel (Next.js) ──Secret key──▶ Supabase (pedidos, conversas, mensagens, organização, indicadores)
+                                                                   ▲
+                                         n8n (assistente do WhatsApp e indicadores semanais) ──┘
 ```
+
+As tabelas e as regras de segurança estão em [`../supabase/schema.sql`](../supabase/schema.sql).
+Sem as variáveis do Supabase, o portal continua usando o modo antigo (API no n8n e tabelas do n8n).
 
 ## 1. Preparar o n8n
 
@@ -40,6 +45,8 @@ navegador ──senha da equipe──▶ Vercel (Next.js) ──token──▶ n
 | Nome | Valor |
 |---|---|
 | `SITE_PASSWORD` | a senha que a equipe vai usar para entrar |
+| `SUPABASE_URL` | `https://pimqhzjzrjbroksqxtwz.supabase.co` |
+| `SUPABASE_SECRET_KEY` | Supabase → *Project Settings → API Keys* → **Secret key** (`sb_secret_…`) |
 | `N8N_API_URL` | `https://essenseimoveis.app.n8n.cloud/webhook/portal-equipe` |
 | `N8N_API_HEADER` | `X-Portal-Token` |
 | `N8N_API_TOKEN` | o mesmo valor colocado na credencial do n8n |
@@ -47,7 +54,8 @@ navegador ──senha da equipe──▶ Vercel (Next.js) ──token──▶ n
 5. **Deploy**. Em ~1 minuto sai o endereço (ex.: `portal-essense.vercel.app`).
    Dá para usar um domínio próprio em *Settings → Domains* (ex.: `equipe.essenseimoveis.com.br`).
 
-Sem `N8N_API_URL` o portal abre em **modo demonstração**, com dados de exemplo.
+As variáveis do n8n continuam necessárias para o botão **Atualizar agora** dos indicadores de financiamento.
+Sem Supabase e sem `N8N_API_URL`, o portal abre em **modo demonstração**, com dados de exemplo.
 
 Para tirar o acesso de alguém, troque `SITE_PASSWORD` na Vercel e faça *Redeploy*: todos precisam entrar de novo.
 
