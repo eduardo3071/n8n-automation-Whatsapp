@@ -10,12 +10,13 @@ export type Contato = { nome: string; funcao: string; setor: SetorId; telefone?:
 export const LINKS: Link[] = [
   { nome: 'n8n (automação)', descricao: 'Workflows do assistente e tabela de atendimentos', url: 'https://essenseimoveis.app.n8n.cloud' },
   { nome: 'WhatsApp Business (Meta)', descricao: 'Gerenciador do número e dos modelos de mensagem', url: 'https://business.facebook.com' },
-  { nome: 'Site da Essense', descricao: 'Site público da imobiliária', url: '' },
+  { nome: 'Site da Essense', descricao: 'Site público da imobiliária (imóveis à venda e para alugar)', url: 'https://www.essenseimoveis.com.br' },
+  { nome: 'CRM Essense', descricao: 'Clientes, imóveis, funil de negócios, agenda e contratos (dados importados do Kenlo)', url: '' },
   { nome: 'Sistema da imobiliária', descricao: 'Contratos, boletos e cadastro de imóveis', url: '' },
   { nome: 'Seguradora (seguro fiança)', descricao: 'Portal para análise de cadastro', url: '', setor: 'locacao' },
   { nome: 'Modelos de contrato', descricao: 'Pasta com contratos e aditivos', url: '', setor: 'locacao' },
   { nome: 'Portais de anúncio', descricao: 'Onde os imóveis são anunciados', url: '', setor: 'vendas' },
-  { nome: 'Simuladores de financiamento', descricao: 'Bancos parceiros', url: '', setor: 'financiamento' },
+  { nome: 'Simuladores de financiamento', descricao: 'Bancos parceiros (Caixa, BB, Itaú, Bradesco, Santander)', url: 'https://www.essenseimoveis.com.br/financiamento-e-bancos', setor: 'financiamento' },
   { nome: 'Agenda de visitas', descricao: 'Agenda compartilhada da equipe', url: '', setor: 'atendimento' }
 ];
 

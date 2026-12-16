@@ -50,7 +50,18 @@ Feito em 07/12/2026: o assistente atende pelo número oficial **(11) 4748-8349**
 Site interno com os pedidos do WhatsApp, regras por setor, painel de números e links. Guia de publicação em [`site/README.md`](site/README.md).
 A tabela **Atendimentos Locacao** ganhou as colunas `responsavel` e `observacao`, preenchidas pelo portal.
 
+## Sistemas ligados
+
+| Repositório | O que é |
+| --- | --- |
+| [`site-essense-imoveis`](https://github.com/eduardo3071/site-essense-imoveis) | Novo site público (réplica do site do Kenlo, em Next.js), gerado a partir do backup do Kenlo só com dados públicos dos anúncios. |
+| [`Kenlo-Imob-Essense`](https://github.com/eduardo3071/Kenlo-Imob-Essense) | CRM da equipe (Supabase). O backup do Kenlo (clientes, imóveis, atendimentos, propostas e fechamentos) é importado com `npm run importar:kenlo`. |
+
+O backup do Kenlo tem dados pessoais de clientes (LGPD): ele vai só para o banco do CRM, nunca para estes repositórios, que são públicos.
+
 ## Próximos passos sugeridos
+
+- Enviar os pedidos de Vendas e Financiamento do WhatsApp também para o CRM (`POST /api/leads`, com o token `LEADS_API_TOKEN` guardado numa credencial do n8n).
 
 - Avisar a equipe quando um atendimento for registrado (WhatsApp interno, e-mail ou Slack).
 - Ler a tabela de atendimentos para o assistente informar o andamento ao cliente.
