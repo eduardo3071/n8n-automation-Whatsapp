@@ -89,11 +89,11 @@ Variáveis aceitas: `{saudacao}` (Bom dia/Boa tarde/Boa noite) e `{nome}` (prime
 
 ### Indicadores de Financiamento (aba Regras → Financiamento)
 
-O workflow **Indicadores de Financiamento (semanal)** ([`../workflows/indicadores-financiamento.ts`](../workflows/indicadores-financiamento.ts))
+O grupo **Indicadores de Financiamento** do workflow *Assistente de Locação Essense (WhatsApp)* (nós `Fin: …`)
 roda toda segunda às 07:40 (horário de Brasília): busca no Banco Central a Selic (SGS 432), TR (7811), IPCA 12 meses (13522),
 poupança (195) e as taxas de financiamento imobiliário de cada banco, pede a uma IA um resumo do que mudou e grava uma linha
 por semana na tabela `indicadores_financiamento` do Supabase. O botão **Atualizar agora** do painel chama
-o webhook `POST /financiamento-atualizar` desse workflow e refaz a semana atual na hora. As taxas por banco saem com cerca de 1 mês de atraso no Banco Central.
+o webhook `POST /portal-equipe/financiamento-atualizar` (nó `Fin: atualizar agora (portal)`) e refaz a semana atual na hora. As taxas por banco saem com cerca de 1 mês de atraso no Banco Central.
 
 ### Arquivos
 

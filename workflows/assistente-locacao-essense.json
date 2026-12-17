@@ -1044,6 +1044,257 @@
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000
+    },
+    {
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 10,
+              "triggerAtMinute": 40
+            }
+          ]
+        }
+      },
+      "name": "Fin: toda segunda 07:40",
+      "position": [
+        0,
+        2016
+      ],
+      "notes": "Toda segunda 07:40 de Brasília (o n8n está em UTC: 10:40).",
+      "notesInFlow": true
+    },
+    {
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portal-equipe/financiamento-atualizar",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "name": "Fin: atualizar agora (portal)",
+      "position": [
+        0,
+        2208
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8J0mT0X9oQR1SHwM",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?$format=json&$top=600&$orderby=anoMes%20desc&$filter=startswith(Modalidade,'Financiamento%20imobili')",
+        "options": {}
+      },
+      "name": "Fin: Taxas dos bancos",
+      "position": [
+        224,
+        2112
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/10?formato=json",
+        "options": {}
+      },
+      "name": "Fin: Selic",
+      "position": [
+        448,
+        2112
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.7811/dados/ultimos/3?formato=json",
+        "options": {}
+      },
+      "name": "Fin: TR",
+      "position": [
+        672,
+        2112
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados/ultimos/3?formato=json",
+        "options": {}
+      },
+      "name": "Fin: IPCA 12 meses",
+      "position": [
+        896,
+        2112
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.195/dados/ultimos/10?formato=json",
+        "options": {}
+      },
+      "name": "Fin: Poupança",
+      "position": [
+        1120,
+        2112
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/indicadores_financiamento?select=referencia,dados&order=referencia.desc&limit=5",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "name": "Fin: Histórico",
+      "position": [
+        1344,
+        2112
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "alwaysOutputData": true
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Junta as respostas do Banco Central num pacote só (dados da semana).\nconst hoje = $now.setZone('America/Sao_Paulo').toFormat('yyyy-MM-dd');\nconst num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };\nconst iso = (s) => { const [d, m, y] = String(s).split('/'); return `${y}-${m}-${d}`; };\n\nfunction serie(nome) {\n  let itens = [];\n  try { itens = $(nome).all().map((i) => i.json); } catch (e) { itens = []; }\n  return itens\n    .filter((x) => x && x.data && x.valor != null)\n    .map((x) => ({ data: iso(x.data), valor: num(x.valor) }))\n    .filter((x) => x.valor != null)\n    .sort((a, b) => a.data.localeCompare(b.data));\n}\nfunction atual(s) {\n  const ate = s.filter((x) => x.data <= hoje);\n  return ate.length ? ate[ate.length - 1] : s[s.length - 1] || null;\n}\n\nconst indicadores = [];\nconst add = (id, nome, unidade, ponto, explica) => {\n  if (ponto) indicadores.push({ id, nome, unidade, valor: ponto.valor, data: ponto.data, explica });\n};\n// A série da Selic meta já lista os dias até a próxima reunião do Copom: o valor é o vigente hoje.\nconst selic = atual(serie('Fin: Selic'));\nadd('selic', 'Selic (meta)', '% ao ano', selic && { valor: selic.valor, data: hoje }, 'Taxa básica de juros. Quando sobe, os bancos tendem a subir as taxas de financiamento.');\nadd('tr', 'TR', '% ao mês', atual(serie('Fin: TR')), 'Corrige o saldo devedor nos financiamentos \"+ TR\" (a maioria dos contratos SBPE e SFH).');\nadd('ipca12', 'IPCA (12 meses)', '% em 12 meses', atual(serie('Fin: IPCA 12 meses')), 'Inflação oficial. Corrige o saldo nos financiamentos \"+ IPCA\".');\nadd('poupanca', 'Poupança', '% ao mês', atual(serie('Fin: Poupança')), 'Rendimento da poupança, que é a principal fonte de dinheiro do crédito imobiliário (SBPE).');\n\n// Taxas por banco (Banco Central, média do mês)\nconst BANCOS = {\n  '00360305': 'Caixa', '60701190': 'Itaú', '60746948': 'Bradesco', '90400888': 'Santander', '00000000': 'Banco do Brasil',\n  '00416968': 'Inter', '01181521': 'Sicredi', '02038232': 'Sicoob', '00655522': 'Poupex', '00000208': 'BRB',\n  '92702067': 'Banrisul', '28127603': 'Banestes', '04913711': 'Banpará', '13009717': 'Banese', '33264668': 'XP'\n};\nconst PRINCIPAIS = ['Caixa', 'Itaú', 'Bradesco', 'Santander', 'Banco do Brasil', 'Inter', 'Sicredi', 'Sicoob'];\nconst titulo = (s) => String(s).toLowerCase().replace(/\\b(s\\.?a\\.?|s\\/a)\\b\\.?/g, '').replace(/\\bbco\\b/g, 'banco').replace(/\\s+/g, ' ').trim().replace(/(^|\\s)\\S/g, (c) => c.toUpperCase());\nconst nomeBanco = (l) => BANCOS[l.cnpj8] || titulo(l.InstituicaoFinanceira);\n\nconst MODALIDADES = [\n  { id: 'sfh-tr', busca: 'taxas reguladas - Pós-fixado referenciado em TR', nome: 'SFH (juros regulados) + TR', destaque: true },\n  { id: 'mercado-tr', busca: 'taxas de mercado - Pós-fixado referenciado em TR', nome: 'Taxa de mercado + TR', destaque: true },\n  { id: 'sfh-pre', busca: 'taxas reguladas - Prefixado', nome: 'SFH prefixado' },\n  { id: 'mercado-pre', busca: 'taxas de mercado - Prefixado', nome: 'Mercado prefixado' },\n  { id: 'sfh-ipca', busca: 'taxas reguladas - Pós-fixado referenciado em IPCA', nome: 'SFH + IPCA' },\n  { id: 'mercado-ipca', busca: 'taxas de mercado - Pós-fixado referenciado em IPCA', nome: 'Mercado + IPCA' }\n];\n\nlet linhas = [];\ntry { linhas = $('Fin: Taxas dos bancos').first().json.value || []; } catch (e) { linhas = []; }\nlinhas = linhas.filter((l) => num(l.TaxaJurosAoAno) > 0);\nconst porMes = {};\nfor (const l of linhas) porMes[l.anoMes] = (porMes[l.anoMes] || 0) + 1;\nconst meses = Object.keys(porMes).sort().reverse();\n// O mês mais recente às vezes ainda está incompleto: usa-o só se já tiver pelo menos 70% dos bancos do mês anterior.\nlet mes = meses[0];\nif (meses[1] && porMes[meses[0]] < 0.7 * porMes[meses[1]]) mes = meses[1];\nconst mesAnterior = meses[meses.indexOf(mes) + 1] || null;\nconst NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];\nconst nomeMes = (am) => (am ? `${NOMES_MES[Number(am.slice(5, 7)) - 1]}/${am.slice(0, 4)}` : '');\n\nconst modalidades = MODALIDADES.map((m) => {\n  const doMes = (am) => linhas.filter((l) => l.anoMes === am && String(l.Modalidade).includes(m.busca));\n  const antes = {};\n  for (const l of doMes(mesAnterior)) antes[nomeBanco(l)] = num(l.TaxaJurosAoAno);\n  const bancos = doMes(mes)\n    .map((l) => {\n      const banco = nomeBanco(l);\n      return { banco, aoMes: num(l.TaxaJurosAoMes), aoAno: num(l.TaxaJurosAoAno), anterior: antes[banco] ?? null, principal: PRINCIPAIS.includes(banco) };\n    })\n    .sort((a, b) => a.aoAno - b.aoAno);\n  return { id: m.id, nome: m.nome, destaque: !!m.destaque, bancos };\n}).filter((m) => m.bancos.length);\n\nconst dados = {\n  versao: 1,\n  referencia: hoje,\n  geradoEm: $now.toISO(),\n  indicadores,\n  taxas: { mes, mesNome: nomeMes(mes), mesAnterior, mesAnteriorNome: nomeMes(mesAnterior), modalidades },\n  fontes: ['Banco Central do Brasil: séries SGS 432, 7811, 13522 e 195', 'Banco Central do Brasil: taxas de juros por instituição financeira (média mensal)']\n};\n\n// Semana anterior, para o resumo comparar\nlet anterior = null;\ntry {\n  const linhasHist = $('Fin: Histórico').all().map((i) => i.json).filter((r) => r && r.referencia && r.referencia < hoje);\n  linhasHist.sort((a, b) => String(b.referencia).localeCompare(String(a.referencia)));\n  if (linhasHist[0]) anterior = JSON.parse(linhasHist[0].dados);\n} catch (e) { anterior = null; }\n\nconst enxuto = (d) => d && ({\n  referencia: d.referencia,\n  indicadores: (d.indicadores || []).map((i) => `${i.nome}: ${i.valor} ${i.unidade} (${i.data})`),\n  taxas: (d.taxas?.modalidades || []).filter((m) => m.destaque).map((m) => ({\n    modalidade: m.nome,\n    mes: d.taxas.mesNome,\n    bancos: m.bancos.filter((b) => b.principal).map((b) => `${b.banco}: ${b.aoAno}% a.a.` + (b.anterior != null ? ` (mês anterior ${b.anterior}%)` : ''))\n  }))\n});\n\nif (!indicadores.length && !modalidades.length) throw new Error('O Banco Central não devolveu dados. Tente de novo mais tarde.');\n\nreturn [{ json: { referencia: hoje, dados: JSON.stringify(dados), atual: JSON.stringify(enxuto(dados)), anterior: anterior ? JSON.stringify(enxuto(anterior)) : 'Não há semana anterior salva (primeira execução).' } }];\n"
+      },
+      "name": "Fin: Montar dados",
+      "position": [
+        1568,
+        2112
+      ]
+    },
+    {
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "name": "Fin: Modelo OpenAI",
+      "position": [
+        1872,
+        2336
+      ]
+    },
+    {
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você ajuda a equipe de Financiamento da Essense Imóveis (Suzano/SP). Com os dados oficiais abaixo (Banco Central), escreva o resumo da semana para os corretores.\n\nRegras:\n- No máximo 5 tópicos, cada um começando com \"- \" e com até 2 linhas.\n- Diga o que mudou em relação à semana anterior (Selic, TR, IPCA, poupança) e nas taxas dos bancos em relação ao mês anterior. Se nada mudou, diga isso.\n- Cite os bancos com as menores taxas no SFH + TR e o que isso significa na prática para o cliente.\n- Use só os números fornecidos. Não invente nada. Sem títulos, sem negrito, sem links.\n- O último tópico lembra que a taxa final de cada cliente depende da análise de crédito e do relacionamento com o banco.\n\nDados desta semana:\n{{ $json.atual }}\n\nSemana anterior:\n{{ $json.anterior }}"
+      },
+      "name": "Fin: Escrever resumo",
+      "position": [
+        1792,
+        2112
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/indicadores_financiamento?on_conflict=referencia",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ referencia: $('Fin: Montar dados').first().json.referencia, dados: $('Fin: Montar dados').first().json.dados, resumo: $json.text ?? '' }) }}",
+        "options": {}
+      },
+      "name": "Fin: Salvar semana",
+      "position": [
+        2144,
+        2112
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
     }
   ],
   "connections": {
@@ -1443,6 +1694,127 @@
           {
             "node": "CRM: enviar",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: toda segunda 07:40": {
+      "main": [
+        [
+          {
+            "node": "Fin: Taxas dos bancos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: Taxas dos bancos": {
+      "main": [
+        [
+          {
+            "node": "Fin: Selic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: Selic": {
+      "main": [
+        [
+          {
+            "node": "Fin: TR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: TR": {
+      "main": [
+        [
+          {
+            "node": "Fin: IPCA 12 meses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: IPCA 12 meses": {
+      "main": [
+        [
+          {
+            "node": "Fin: Poupança",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: Poupança": {
+      "main": [
+        [
+          {
+            "node": "Fin: Histórico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: Histórico": {
+      "main": [
+        [
+          {
+            "node": "Fin: Montar dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: Montar dados": {
+      "main": [
+        [
+          {
+            "node": "Fin: Escrever resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: Escrever resumo": {
+      "main": [
+        [
+          {
+            "node": "Fin: Salvar semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: atualizar agora (portal)": {
+      "main": [
+        [
+          {
+            "node": "Fin: Taxas dos bancos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fin: Modelo OpenAI": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Fin: Escrever resumo",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]

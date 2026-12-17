@@ -35,7 +35,7 @@ Um servidor Ollama próprio na Oracle foi testado e descartado: era ~80 vezes ma
 | WhatsApp OAuth account | WhatsApp Trigger |
 | WhatsApp account | Get Voice/Image URL, Download Voice/Image, Send WhatsApp Reply, Reply Media Not Supported, Avisar falha |
 | Gateway credits (automática) | Modelo OpenAI, Transcribe Voice Note, Describe Image |
-| Supabase account | Ler conversa, Ler mensagens, Salvar conversa, Registrar pedido da equipe, Registrar atendimento; Histórico e Salvar semana (indicadores) |
+| Supabase account | Ler conversa, Ler mensagens, Salvar conversa, Registrar pedido da equipe, Registrar atendimento; Fin: Histórico e Fin: Salvar semana (indicadores); CRM: conversas/pedidos recentes |
 
 ## Antes de ir para produção
 
@@ -57,6 +57,10 @@ Os dados (pedidos, conversas, mensagens, organização e indicadores) ficam no S
 | --- | --- |
 | [`site-essense-imoveis`](https://github.com/eduardo3071/site-essense-imoveis) | Novo site público (réplica do site do Kenlo, em Next.js), gerado a partir do backup do Kenlo só com dados públicos dos anúncios. |
 | [`Kenlo-Imob-Essense`](https://github.com/eduardo3071/Kenlo-Imob-Essense) | CRM da equipe (Supabase). O backup do Kenlo (clientes, imóveis, atendimentos, propostas e fechamentos) é importado com `npm run importar:kenlo`. |
+
+### Indicadores de Financiamento
+
+Também ficam dentro do assistente, no grupo **Indicadores de Financiamento** (nós `Fin: …`): toda segunda às 07:40 de Brasília (gatilho em 10:40 UTC) e pelo botão *Atualizar agora* do portal (webhook `portal-equipe/financiamento-atualizar`, credencial *Header Auth account*). Detalhes em [`site/README.md`](site/README.md).
 
 ### Sincronização com o CRM
 

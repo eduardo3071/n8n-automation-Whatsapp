@@ -1,4 +1,4 @@
-// Indicadores semanais de financiamento (workflow "Indicadores de Financiamento (semanal)" no n8n).
+// Indicadores semanais de financiamento (grupo "Indicadores de Financiamento" do assistente no n8n).
 // Cada linha da tabela "Indicadores Financiamento" é uma semana: dados (JSON) + resumo escrito pela IA.
 
 export type Indicador = { id: string; nome: string; unidade: string; valor: number; data: string; explica: string };
