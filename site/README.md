@@ -22,7 +22,7 @@ navegador ──senha da equipe──▶ Vercel (Next.js) ──Secret key──
 ```
 
 As tabelas e as regras de segurança estão em [`../supabase/schema.sql`](../supabase/schema.sql).
-O modo antigo (API no n8n e tabelas do n8n) foi desligado em 17/12/2026; sem as variáveis do Supabase o portal só funciona em modo demonstração.
+O modo antigo (API no n8n e tabelas do n8n) foi desligado em 17/12/2026; o portal precisa das variáveis do Supabase para funcionar.
 
 ## 1. Preparar o n8n
 
