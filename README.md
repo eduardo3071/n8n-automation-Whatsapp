@@ -58,11 +58,18 @@ Os dados (pedidos, conversas, mensagens, organização e indicadores) ficam no S
 | [`site-essense-imoveis`](https://github.com/eduardo3071/site-essense-imoveis) | Novo site público (réplica do site do Kenlo, em Next.js), gerado a partir do backup do Kenlo só com dados públicos dos anúncios. |
 | [`Kenlo-Imob-Essense`](https://github.com/eduardo3071/Kenlo-Imob-Essense) | CRM da equipe (Supabase). O backup do Kenlo (clientes, imóveis, atendimentos, propostas e fechamentos) é importado com `npm run importar:kenlo`. |
 
+### Sincronização com o CRM
+
+O workflow [`workflows/sincronizar-crm.ts`](workflows/sincronizar-crm.ts) (*Sincronizar WhatsApp e Portal com o CRM*) roda a cada 15 min: lê no Supabase as conversas e os pedidos dos últimos `dias` (padrão 3) e manda em lote para `POST /api/leads` do CRM, que não duplica nada e acompanha o status dado no Portal. Precisa de:
+
+- no nó **Configuração**, o endereço do CRM em `crm_url`;
+- a credencial **CRM Essense (token)** (Header Auth: nome `Authorization`, valor `Bearer ` + o mesmo `LEADS_API_TOKEN` da Vercel do CRM).
+
+Na primeira execução, ponha `dias` = 365 para levar o histórico; depois volte para 3. O que cada item vira no CRM está no README do CRM.
+
 O backup do Kenlo tem dados pessoais de clientes (LGPD): ele vai só para o banco do CRM, nunca para estes repositórios, que são públicos.
 
 ## Próximos passos sugeridos
-
-- Enviar os pedidos de Vendas e Financiamento do WhatsApp também para o CRM (`POST /api/leads`, com o token `LEADS_API_TOKEN` guardado numa credencial do n8n).
 
 - Avisar a equipe quando um atendimento for registrado (WhatsApp interno, e-mail ou Slack).
 - Ler a tabela de atendimentos para o assistente informar o andamento ao cliente.
