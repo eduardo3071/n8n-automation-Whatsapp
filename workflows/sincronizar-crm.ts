@@ -23,7 +23,7 @@ const config = node({
       mode: 'manual',
       assignments: {
         assignments: [
-          { id: 'crm', name: 'crm_url', type: 'string', value: 'https://COLOQUE-O-ENDERECO-DO-CRM.vercel.app' },
+          { id: 'crm', name: 'crm_url', type: 'string', value: 'https://essense-crm.vercel.app' },
           { id: 'dias', name: 'dias', type: 'number', value: 3 }
         ]
       },
