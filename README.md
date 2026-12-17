@@ -7,7 +7,7 @@ Responde dúvidas de inquilinos e interessados com as regras da empresa e regist
 - Exportação: [`workflows/assistente-locacao-essense.json`](workflows/assistente-locacao-essense.json)
 - Regras e prompt do assistente: [`prompts/assistente-locacao.md`](prompts/assistente-locacao.md)
 - Painel da construção: [`docs/construcao.html`](docs/construcao.html)
-- Portal da Equipe (site na Vercel): [`site/`](site/README.md) · API no n8n: `API Portal da Equipe Essense` (id `d7HMWahuw4IeTAPN`, código em [`workflows/api-portal-equipe.ts`](workflows/api-portal-equipe.ts))
+- Portal da Equipe (site na Vercel): [`site/`](site/README.md) · lê e grava direto no Supabase. A antiga `API Portal da Equipe Essense` foi arquivada em 17/12/2026 (código guardado em [`workflows/api-portal-equipe.ts`](workflows/api-portal-equipe.ts))
 
 ## Fluxo
 
