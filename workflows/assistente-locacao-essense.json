@@ -893,6 +893,157 @@
         240
       ],
       "executeOnce": true
+    },
+    {
+      "name": "CRM: todo dia 20h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        1600
+      ],
+      "notes": "Sincroniza com o CRM uma vez por dia, 20h de Brasília (o n8n está em UTC: 23h).",
+      "notesInFlow": true,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 23,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "CRM: configuração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        1600
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "crm",
+              "name": "crm_url",
+              "type": "string",
+              "value": "https://essense-crm.vercel.app"
+            },
+            {
+              "id": "dias",
+              "name": "dias",
+              "type": "number",
+              "value": 2
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "CRM: conversas recentes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        1600
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      },
+      "parameters": {
+        "method": "GET",
+        "url": "=https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/conversas?select=telefone,nome,setor,ultimo_contato&ultimo_contato=gte.{{ $now.minus({ days: $('CRM: configuração').first().json.dias }).toISO() }}&order=ultimo_contato",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "CRM: pedidos recentes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        1600
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yogbsyqHWH75cAeU",
+          "name": "Supabase account"
+        }
+      },
+      "parameters": {
+        "method": "GET",
+        "url": "=https://pimqhzjzrjbroksqxtwz.supabase.co/rest/v1/pedidos?select=id,telefone,nome,cpf,assunto,resumo,status,responsavel,observacao,created_at,updated_at&updated_at=gte.{{ $now.minus({ days: $('CRM: configuração').first().json.dias }).toISO() }}&order=created_at",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "CRM: montar lote",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        1600
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Conversas viram contatos (sem negócio/tarefa); pedidos viram histórico + tarefa e, se for\n// compra/locação/financiamento, um negócio no funil. O status do Portal acompanha junto.\nconst SETOR = { locacao: 'Locação', vendas: 'Vendas', financiamento: 'Financiamento', atendimento: 'Atendimento' };\nconst ler = (n) => { try { return $(n).all().map((i) => i.json).filter((j) => j && j.telefone); } catch (e) { return []; } };\nconst itens = [];\nfor (const c of ler('CRM: conversas recentes')) {\n  itens.push({ fonte: 'whatsapp', id_externo: 'conversa:' + c.telefone, origem: 'WhatsApp', nome: c.nome || 'Contato do WhatsApp',\n    telefone: c.telefone, criar_negocio: false, criar_tarefa: false,\n    mensagem: 'Conversou com o assistente do WhatsApp' + (SETOR[c.setor] ? ' (setor ' + SETOR[c.setor] + ')' : '') + '.' });\n}\nfor (const p of ler('CRM: pedidos recentes')) {\n  itens.push({ fonte: 'whatsapp', id_externo: 'pedido:' + p.id, origem: 'WhatsApp', nome: p.nome || 'Contato do WhatsApp',\n    telefone: p.telefone, cpf: p.cpf || undefined, assunto: p.assunto || 'outro', mensagem: p.resumo || undefined,\n    status: p.status || 'aberto', responsavel: p.responsavel || undefined, observacao: p.observacao || undefined });\n}\nconst lotes = [];\nfor (let i = 0; i < itens.length; i += 150) lotes.push({ json: { itens: itens.slice(i, i + 150) } });\nreturn lotes;"
+      }
+    },
+    {
+      "name": "CRM: enviar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        1600
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ontEwnAssk7Fk0ss",
+          "name": "CRM Essense (token)"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('CRM: configuração').first().json.crm_url.replace(/\\/$/, '') }}/api/leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ itens: $json.itens }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     }
   ],
   "connections": {
@@ -1236,6 +1387,61 @@
         [
           {
             "node": "Tem mensagens?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM: todo dia 20h": {
+      "main": [
+        [
+          {
+            "node": "CRM: configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM: configuração": {
+      "main": [
+        [
+          {
+            "node": "CRM: conversas recentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM: conversas recentes": {
+      "main": [
+        [
+          {
+            "node": "CRM: pedidos recentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM: pedidos recentes": {
+      "main": [
+        [
+          {
+            "node": "CRM: montar lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM: montar lote": {
+      "main": [
+        [
+          {
+            "node": "CRM: enviar",
             "type": "main",
             "index": 0
           }

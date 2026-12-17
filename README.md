@@ -60,12 +60,7 @@ Os dados (pedidos, conversas, mensagens, organização e indicadores) ficam no S
 
 ### Sincronização com o CRM
 
-O workflow [`workflows/sincronizar-crm.ts`](workflows/sincronizar-crm.ts) (*Sincronizar WhatsApp e Portal com o CRM*) roda a cada 15 min: lê no Supabase as conversas e os pedidos dos últimos `dias` (padrão 3) e manda em lote para `POST /api/leads` do CRM, que não duplica nada e acompanha o status dado no Portal. Precisa de:
-
-- no nó **Configuração**, o endereço do CRM em `crm_url`;
-- a credencial **CRM Essense (token)** (Header Auth: nome `Authorization`, valor `Bearer ` + o mesmo `LEADS_API_TOKEN` da Vercel do CRM).
-
-Na primeira execução, ponha `dias` = 365 para levar o histórico; depois volte para 3. O que cada item vira no CRM está no README do CRM.
+Fica dentro do próprio *Assistente de Locação Essense (WhatsApp)*, no grupo **Sincronização com o CRM**: todo dia às 20h (Brasília; gatilho `CRM: todo dia 20h`, 23h UTC) ele lê no Supabase as conversas e os pedidos dos últimos 2 dias e manda em lote para `POST /api/leads` do CRM (`https://essense-crm.vercel.app`), que não duplica nada e acompanha o status dado no Portal. Usa a credencial **CRM Essense (token)** (Header Auth `Authorization: Bearer <LEADS_API_TOKEN>`). Para reenviar um período maior, aumente `dias` no nó `CRM: configuração` e execute o gatilho manualmente. O que cada item vira no CRM está no README do CRM.
 
 O backup do Kenlo tem dados pessoais de clientes (LGPD): ele vai só para o banco do CRM, nunca para estes repositórios, que são públicos.
 
