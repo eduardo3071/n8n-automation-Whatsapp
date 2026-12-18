@@ -6,7 +6,14 @@ import PainelFinanciamento from '@/components/PainelFinanciamento';
 import ErroApi from '@/components/ErroApi';
 import { lerFinanciamento, lerMensagens, modoDemonstracao } from '@/lib/n8n';
 import { montarSemanas, semanasDemo, type Semana } from '@/lib/financiamento';
-import { SETORES_MENSAGEM, ehSetorMensagem, montarMensagens, type Mensagens } from '@/lib/mensagens';
+import { SETORES_MENSAGEM, ehSetorMensagem, montarMensagens } from '@/lib/mensagens';
+import { lerArvore, usaApi } from '@/lib/api';
+import { acharPorSlugOuId } from '@/lib/arvore';
+
+type BlocoMensagens = { chave: string; nome: string; emoji: string; link: string; mensagem1: string; mensagem2: string };
+
+// Pastas da árvore mostradas em cada setor (Atendimento mostra o Início e "Outros assuntos").
+const PASTAS_DO_SETOR: Record<string, string[]> = { atendimento: ['inicio', 'geral'], locacao: ['locacao'], vendas: ['vendas'], financiamento: ['financiamento'] };
 
 export const dynamic = 'force-dynamic';
 
@@ -18,17 +25,17 @@ export default async function RegrasPage({ searchParams }: { searchParams: Promi
 
   // Financiamento: indicadores semanais do Banco Central. Atendimento, Locação e Vendas: mensagens de boas-vindas do WhatsApp.
   let semanas: Semana[] = [];
-  let mensagens: Mensagens[] = [];
+  let mensagens: BlocoMensagens[] = [];
   let erro = '';
   try {
     // Atendimento mostra também o "Atendimento geral" (opção 4 do menu).
     const ids: string[] = setor.id === 'atendimento' ? ['atendimento', 'geral'] : [setor.id];
     const [s, m] = await Promise.all([
       setor.id === 'financiamento' ? (modoDemonstracao ? semanasDemo() : lerFinanciamento().then(montarSemanas)) : Promise.resolve([]),
-      ids.some(ehSetorMensagem) ? lerMensagens().then(montarMensagens) : Promise.resolve([])
+      lerBlocos(setor.id, ids)
     ]);
     semanas = s;
-    mensagens = m.filter((x) => ids.includes(x.setor));
+    mensagens = m;
   } catch (e) {
     erro = e instanceof Error ? e.message : 'Erro ao carregar.';
   }
@@ -64,17 +71,16 @@ export default async function RegrasPage({ searchParams }: { searchParams: Promi
         <section className="card regras-msg">
           <div className="regras-msg-topo">
             <h2>💬 Mensagens de boas-vindas no WhatsApp</h2>
-            <Link href={`/mensagens?setor=${mensagens[0].setor}`} className="link-seta">
+            <Link href={mensagens[0].link} className="link-seta">
               Ver prévia e editar →
             </Link>
           </div>
           {mensagens.map((m) => {
-            const info = SETORES_MENSAGEM.find((x) => x.id === m.setor)!;
             return (
-              <div key={m.setor} className="regras-msg-grupo">
+              <div key={m.chave} className="regras-msg-grupo">
                 {mensagens.length > 1 && (
                   <h3>
-                    {info.emoji} {info.nome}
+                    {m.emoji} {m.nome}
                   </h3>
                 )}
                 <div className="regras-msg-baloes">
@@ -108,4 +114,23 @@ export default async function RegrasPage({ searchParams }: { searchParams: Promi
       </div>
     </div>
   );
+}
+
+/** Mensagens do setor: da árvore de pastas (API) ou do modo antigo (uma por setor). */
+async function lerBlocos(setorId: string, ids: string[]): Promise<BlocoMensagens[]> {
+  if (usaApi) {
+    const { raizes } = await lerArvore();
+    return (PASTAS_DO_SETOR[setorId] ?? [])
+      .map((slug) => acharPorSlugOuId(raizes, slug))
+      .filter((n) => n !== null)
+      .map((n) => ({ chave: n.slug, nome: n.nome, emoji: n.icone, link: `/mensagens?pasta=${n.slug}`, mensagem1: n.mensagem1, mensagem2: n.mensagem2 }));
+  }
+  if (!ids.some(ehSetorMensagem)) return [];
+  const todas = montarMensagens(await lerMensagens());
+  return todas
+    .filter((m) => ids.includes(m.setor))
+    .map((m) => {
+      const info = SETORES_MENSAGEM.find((x) => x.id === m.setor)!;
+      return { chave: m.setor, nome: info.nome, emoji: info.emoji, link: `/mensagens?setor=${m.setor}`, mensagem1: m.mensagem1, mensagem2: m.mensagem2 };
+    });
 }

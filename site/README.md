@@ -50,6 +50,8 @@ O modo antigo (API no n8n e tabelas do n8n) foi desligado em 17/12/2026; o porta
 | `N8N_API_URL` | `https://essenseimoveis.app.n8n.cloud/webhook/portal-equipe` |
 | `N8N_API_HEADER` | `X-Portal-Token` |
 | `N8N_API_TOKEN` | o mesmo valor colocado na credencial do n8n |
+| `PORTAL_API_URL` | endereço da API do portal (projeto `backend/`, ex.: `https://portal-essense-api.vercel.app`) |
+| `PORTAL_API_TOKEN` | o mesmo `PORTAL_API_TOKEN` do projeto da API |
 
 5. **Deploy**. Em ~1 minuto sai o endereço (ex.: `portal-essense.vercel.app`).
    Dá para usar um domínio próprio em *Settings → Domains* (ex.: `equipe.essenseimoveis.com.br`).
@@ -67,6 +69,25 @@ Para tirar o acesso de alguém, troque `SITE_PASSWORD` na Vercel e faça *Redepl
 | Links e contatos | [`content/links.ts`](content/links.ts) |
 | Nomes, cores e descrições dos setores | [`lib/setores.ts`](lib/setores.ts) |
 | Colunas e texto inicial da aba Organização | [`lib/organizacao.ts`](lib/organizacao.ts) |
+
+### Organização e Mensagens em pastas (com a API)
+
+Com `PORTAL_API_URL` e `PORTAL_API_TOKEN` configurados, as duas abas usam a **árvore de atendimento**
+da [API do portal](../backend/README.md): pastas principais (Locação, Vendas, Financiamento, Outros assuntos,
+Informações, Interno) e várias subpastas (ex.: *Locação › Já sou inquilino › Boleto*).
+
+- **Organização**: à esquerda a árvore, à direita a pasta escolhida. Cada pasta tem conteúdo (o que a IA sabe),
+  notas internas (a IA não vê), tabela, lista, palavras-chave, quem responde (assistente ou equipe) e se aparece no menu.
+  Dá para criar subpastas, reordenar (↑ ↓), mover para outra pasta e excluir. O botão *≈ N tokens para a IA* mostra
+  exatamente o texto que a IA recebe quando o cliente está naquela pasta.
+- **Mensagens**: a mesma árvore. Cada pasta tem as mensagens 1 e 2, enviadas quando o cliente entra nela.
+  A prévia mostra a conversa inteira, do “Oi” até a pasta, com o menu de cada etapa. `{menu}` vira as opções
+  numeradas das subpastas e se atualiza sozinho quando a equipe mexe na Organização.
+
+Na primeira vez a API cria a árvore com o que já estava nas abas antigas (os textos editados são mantidos).
+Sem essas variáveis, as abas continuam no modo antigo descrito abaixo.
+
+### Modo antigo (sem a API)
 
 A aba **Organização** não precisa de GitHub: qualquer pessoa da equipe edita pelo site
 (escreve o nome no topo → **Editar** na seção → **Salvar**). Cada seção fica salva na tabela
@@ -86,6 +107,7 @@ O assistente do WhatsApp lê essa tabela a cada mensagem recebida, então a muda
 
 O setor escolhido por cada telefone fica na tabela `conversas` do Supabase.
 Variáveis aceitas: `{saudacao}` (Bom dia/Boa tarde/Boa noite) e `{nome}` (primeiro nome do perfil do WhatsApp).
+Com a API, valem também `{pasta}` e `{menu}`.
 
 ### Indicadores de Financiamento (aba Regras → Financiamento)
 
