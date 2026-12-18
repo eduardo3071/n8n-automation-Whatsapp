@@ -52,6 +52,8 @@ O modo antigo (API no n8n e tabelas do n8n) foi desligado em 17/12/2026; o porta
 | `N8N_API_TOKEN` | o mesmo valor colocado na credencial do n8n |
 | `PORTAL_API_URL` | endereço da API do portal (projeto `backend/`, ex.: `https://portal-essense-api.vercel.app`) |
 | `PORTAL_API_TOKEN` | o mesmo `PORTAL_API_TOKEN` do projeto da API |
+| `SITE_API_URL` | endereço da API do site público (ex.: `https://essenseimoveis-api.vercel.app`), para a aba **Imóveis do site** |
+| `SITE_ADMIN_TOKEN` | o mesmo `ADMIN_API_TOKEN` do projeto da API do site |
 
 5. **Deploy**. Em ~1 minuto sai o endereço (ex.: `portal-essense.vercel.app`).
    Dá para usar um domínio próprio em *Settings → Domains* (ex.: `equipe.essenseimoveis.com.br`).
@@ -69,6 +71,22 @@ Para tirar o acesso de alguém, troque `SITE_PASSWORD` na Vercel e faça *Redepl
 | Links e contatos | [`content/links.ts`](content/links.ts) |
 | Nomes, cores e descrições dos setores | [`lib/setores.ts`](lib/setores.ts) |
 | Colunas e texto inicial da aba Organização | [`lib/organizacao.ts`](lib/organizacao.ts) |
+
+### Imóveis do site
+
+Com `SITE_API_URL` e `SITE_ADMIN_TOKEN` configurados, a aba **Imóveis do site** deixa a equipe cuidar dos anúncios
+de [essenseimoveis.vercel.app](https://essenseimoveis.vercel.app) sem depender de ninguém:
+
+- **Vendeu ou alugou:** *Tirar do site* (o anúncio sai na hora e não é apagado; *Voltar ao site* republica).
+- **Destacar:** os destaques aparecem primeiro na página inicial.
+- **Editar:** valores, tipo, finalidade, cidade/bairro/condomínio, medidas, título, descrição, características,
+  condições (financiamento, FGTS, permuta) e corretor.
+- **Fotos:** enviar várias de uma vez (o portal reduz no próprio navegador), mudar a ordem, escolher a capa,
+  legenda e remover. As fotos novas ficam no Supabase Storage do projeto do site.
+- **Novo imóvel:** o código é criado sozinho pelo tipo (ex.: CA0531). Depois de cadastrar, adicione as fotos e marque *Aparece no site*.
+
+Se duas pessoas editarem o mesmo imóvel ao mesmo tempo, a segunda é avisada antes de sobrescrever.
+O site atualiza na hora a cada mudança (a API do site chama `/api/revalidar`).
 
 ### Organização e Mensagens em pastas (com a API)
 

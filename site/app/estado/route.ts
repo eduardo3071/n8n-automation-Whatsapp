@@ -21,10 +21,24 @@ export async function GET() {
       api = `não respondeu (${e instanceof Error ? e.message : 'erro'})`;
     }
   }
+  // Aba "Imóveis do site"
+  const siteUrl = (process.env.SITE_API_URL ?? '').trim().replace(/\/+$/, '');
+  const siteToken = process.env.SITE_ADMIN_TOKEN ?? '';
+  let siteApi = 'sem SITE_API_URL';
+  if (siteUrl) {
+    try {
+      const r = siteToken ? await fetch(`${siteUrl}/admin/opcoes`, { headers: { Authorization: `Bearer ${siteToken}` }, cache: 'no-store', signal: AbortSignal.timeout(20_000) }) : null;
+      siteApi = !r ? 'sem SITE_ADMIN_TOKEN' : r.ok ? 'ok; token aceito' : `token recusado ou erro (${r.status})`;
+    } catch (e) {
+      siteApi = `não respondeu (${e instanceof Error ? e.message : 'erro'})`;
+    }
+  }
   return NextResponse.json({
     PORTAL_API_URL: url ? `definida (${new URL(url.startsWith('http') ? url : `https://${url}`).host})` : 'não definida',
     PORTAL_API_TOKEN: token ? 'definido' : 'não definido',
     api,
+    SITE_API_URL: siteUrl ? `definida (${new URL(siteUrl.startsWith('http') ? siteUrl : `https://${siteUrl}`).host})` : 'não definida',
+    api_do_site: siteApi,
     versao: (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)
   });
 }
