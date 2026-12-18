@@ -40,7 +40,13 @@ export default async function MensagensPage({ searchParams }: { searchParams: Pr
       ) : usaApi ? (
         <MensagensArvore inicial={raizes} foco={foco} />
       ) : (
+        <>
+          <p className="aviso pequeno" style={{ '--cor': 'var(--cobre)' } as React.CSSProperties}>
+            Versão antiga: a nova versão em pastas aparece quando <code>PORTAL_API_URL</code> e <code>PORTAL_API_TOKEN</code> estão nas variáveis deste
+            projeto na Vercel (ambiente Production) e um novo deploy é feito. Diagnóstico em <a href="/estado" className="org-link">/estado</a>.
+          </p>
         <MensagensEditor inicial={montarMensagens(registros)} demonstracao={modoDemonstracao} foco={ehSetorMensagem(setor) ? setor : undefined} />
+        </>
       )}
     </div>
   );

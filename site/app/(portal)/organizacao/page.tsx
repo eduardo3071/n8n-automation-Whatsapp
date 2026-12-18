@@ -36,7 +36,13 @@ export default async function OrganizacaoPage({ searchParams }: { searchParams: 
       ) : usaApi ? (
         <OrganizacaoArvore inicial={raizes} foco={acharPorSlugOuId(raizes, pasta)?.id} />
       ) : (
+        <>
+          <p className="aviso pequeno" style={{ '--cor': 'var(--cobre)' } as React.CSSProperties}>
+            Versão antiga: a nova versão em pastas aparece quando <code>PORTAL_API_URL</code> e <code>PORTAL_API_TOKEN</code> estão nas variáveis deste
+            projeto na Vercel (ambiente Production) e um novo deploy é feito. Diagnóstico em <a href="/estado" className="org-link">/estado</a>.
+          </p>
         <Organizacao inicial={montarSecoes(registros)} demonstracao={modoDemonstracao} />
+        </>
       )}
     </div>
   );
