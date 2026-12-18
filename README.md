@@ -18,9 +18,10 @@ Responde dúvidas de inquilinos e interessados com as regras da empresa e regist
    - Áudio → baixa e transcreve.
    - Imagem → baixa e descreve (útil para fotos de vazamentos, infiltrações etc.).
    - Vídeo, documento e outros → pede para o cliente mandar texto, áudio ou foto.
-3. **WhatsApp Assistant** responde com as regras de locação (prazos, garantias, documentos, vistoria, manutenção, boleto, reajuste, renovação), lembrando as últimas 10 mensagens de cada número.
-4. Quando o cliente pede **2ª via de boleto, manutenção, rescisão, quer alugar** ou falar com uma pessoa, o assistente pede nome completo ou CPF e usa a ferramenta **Registrar atendimento**, que grava o pedido na tabela `pedidos` do Supabase (telefone, nome, CPF, assunto, resumo, status).
-5. **Send WhatsApp Reply** envia a resposta. Se a IA falhar, **Avisar falha** pede ao cliente para tentar de novo em alguns minutos.
+3. **Etapa (API)** pergunta à [API do portal](backend/README.md) em que pasta da árvore de atendimento o cliente está (menu numerado, `0` volta, `menu` recomeça, palavras-chave levam direto à pasta, tudo sem IA). A API salva a conversa, registra pedido quando a pasta é da equipe (Vendas, Financiamento…) e devolve as mensagens da pasta, que são enviadas em seguida.
+4. Se o cliente fez uma pergunta numa pasta do assistente, **WhatsApp Assistant** responde com um prompt curto ([`prompts/assistente-locacao.md`](prompts/assistente-locacao.md)) mais só o conteúdo da pasta atual e um índice das outras (cerca de 400 a 900 tokens). Para outro assunto usa a ferramenta **Consultar pasta**. Lembra as últimas 6 mensagens de cada número.
+5. Quando o cliente pede **2ª via de boleto, manutenção, rescisão, quer alugar** ou falar com uma pessoa, o assistente pede nome completo ou CPF e usa a ferramenta **Registrar atendimento**, que grava o pedido na tabela `pedidos` do Supabase (telefone, nome, CPF, assunto, resumo, status).
+6. **Send WhatsApp Reply** envia a resposta. Se a API ou a IA falharem, **Avisar falha** pede ao cliente para tentar de novo em alguns minutos.
 
 ## Modelos
 
