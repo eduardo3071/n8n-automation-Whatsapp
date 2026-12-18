@@ -1,9 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import CopiarFotosKenlo from '@/components/CopiarFotosKenlo';
 import ImoveisLista from '@/components/ImoveisLista';
-import { SITE_PUBLICO, listarImoveis, usaSiteApi } from '@/lib/imoveis-site';
+import { SITE_PUBLICO, listarImoveis, siteApi, usaSiteApi } from '@/lib/imoveis-site';
 
 export const metadata: Metadata = { title: 'Imóveis do site' };
+// A cópia das fotos do Kenlo roda em lotes de ~40 s.
+export const maxDuration = 60;
+
+type SituacaoFotos = { fotosNoGoogle: number; equipeNoGoogle: number; fotosCopiadas: number; publicadosPendentes: number };
 
 const SITUACOES = [
   { v: 'todos', nome: 'Todos' },
@@ -19,7 +24,9 @@ export default async function ImoveisPage({ searchParams }: { searchParams: Prom
   const pagina = Math.max(1, Number(sp.pagina) || 1);
   let dados: Awaited<ReturnType<typeof listarImoveis>> | null = null;
   let erro = '';
+  let fotosKenlo: SituacaoFotos | null = null;
   if (usaSiteApi) {
+    fotosKenlo = await siteApi<SituacaoFotos>('/admin/fotos/copiar-kenlo').catch(() => null);
     try {
       dados = await listarImoveis({ q, situacao, pagina });
     } catch (e) {
@@ -52,6 +59,7 @@ export default async function ImoveisPage({ searchParams }: { searchParams: Prom
         </div>
       ) : (
         <>
+          {fotosKenlo && fotosKenlo.fotosNoGoogle + fotosKenlo.equipeNoGoogle > 0 && <CopiarFotosKenlo situacao={fotosKenlo} />}
           <form className="imv-filtros" action="/imoveis">
             <input name="q" defaultValue={q} placeholder="Código, bairro, cidade ou condomínio" aria-label="Buscar imóvel" />
             {situacao !== 'todos' && <input type="hidden" name="situacao" value={situacao} />}

@@ -47,3 +47,17 @@ export async function apagarImovel(codigo: string): Promise<{ ok: true } | { ok:
   const r = await comSessao(() => siteApi(`/admin/imoveis/${cod(codigo)}`, { method: 'DELETE' }));
   return r.ok ? { ok: true } : { ok: false, erro: r.erro };
 }
+
+export type CopiaFotos = { equipe: number; imoveis: number; fotos: number; megabytes: number; falhas: { codigo: string; erro: string }[]; proximo: string | null };
+
+/** Um lote da cópia das fotos do Google do Kenlo para o Supabase Storage (a página chama de novo até proximo vir null). */
+export async function copiarFotosKenlo(depois: string): Promise<{ ok: true; r: CopiaFotos } | { ok: false; erro: string }> {
+  // Sem revalidatePath: recarregar a página a cada lote esconderia o cartão no último lote.
+  if (!(await isValidSession((await cookies()).get(SESSION_COOKIE)?.value))) return { ok: false, erro: 'Sessão expirada. Entre de novo.' };
+  try {
+    const q = depois ? `?depois=${encodeURIComponent(depois.slice(0, 30))}` : '';
+    return { ok: true, r: await siteApi<CopiaFotos>(`/admin/fotos/copiar-kenlo${q}`, { method: 'POST' }) };
+  } catch (e) {
+    return { ok: false, erro: e instanceof Error ? e.message : 'Falhou.' };
+  }
+}

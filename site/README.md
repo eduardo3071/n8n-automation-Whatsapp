@@ -85,6 +85,10 @@ de [essenseimoveis.vercel.app](https://essenseimoveis.vercel.app) sem depender d
   legenda e remover. As fotos novas ficam no Supabase Storage do projeto do site.
 - **Novo imóvel:** o código é criado sozinho pelo tipo (ex.: CA0531). Depois de cadastrar, adicione as fotos e marque *Aparece no site*.
 
+- **Fotos do Kenlo:** enquanto houver fotos antigas no Google do Kenlo, aparece o cartão *Copiar fotos do Kenlo*.
+  Ele copia as fotos dos imóveis do site e da equipe para o Supabase Storage (WEBP 1280 px e 560 px) e troca os endereços.
+  Rode antes de cancelar o Kenlo, com a página aberta; dá para pausar e continuar.
+
 Se duas pessoas editarem o mesmo imóvel ao mesmo tempo, a segunda é avisada antes de sobrescrever.
 O site atualiza na hora a cada mudança (a API do site chama `/api/revalidar`).
 
