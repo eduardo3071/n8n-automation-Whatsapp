@@ -51,6 +51,8 @@ Feito em 07/12/2026: o assistente atende pelo número oficial **(11) 4748-8349**
 Site interno com os pedidos do WhatsApp, regras por setor, painel de números e links. Guia de publicação em [`site/README.md`](site/README.md).
 Os dados (pedidos, conversas, mensagens, organização e indicadores) ficam no Supabase, projeto `n8n-whatsapp`; o schema está em [`supabase/schema.sql`](supabase/schema.sql). As colunas `responsavel` e `observacao` dos pedidos são preenchidas pelo portal.
 
+A API do portal e do assistente fica em [`backend/`](backend/README.md) (NestJS + Prisma). É ela que guarda a **árvore de atendimento** (pastas e subpastas) que organiza o que a IA do WhatsApp sabe e as mensagens de cada etapa.
+
 ## Sistemas ligados
 
 | Repositório | O que é |

@@ -1,0 +1,115 @@
+// Banco do Portal da Equipe e do assistente do WhatsApp (Supabase, projeto "n8n-whatsapp").
+// As tabelas antigas são mapeadas como estão; "pastas" é a árvore da aba Organização.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Pedidos registrados pelo assistente ou pela equipe (aba Pedidos).
+model Pedido {
+  id          BigInt   @id @default(autoincrement())
+  telefone    String   @default("")
+  nome        String   @default("")
+  cpf         String   @default("")
+  assunto     String   @default("outro")
+  resumo      String   @default("")
+  status      String   @default("aberto")
+  responsavel String   @default("")
+  observacao  String   @default("")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([createdAt(sort: Desc)], map: "pedidos_data_idx")
+  @@map("pedidos")
+}
+
+/// Em que pasta da árvore cada cliente está no WhatsApp.
+model Conversa {
+  telefone      String   @id
+  nome          String   @default("")
+  setor         String   @default("")
+  pastaId       String?  @map("pasta_id") @db.Uuid
+  ultimoContato DateTime @default(now()) @map("ultimo_contato") @db.Timestamptz(6)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("conversas")
+}
+
+/// Árvore de atendimento (abas Organização e Mensagens).
+/// Cada pasta tem o conhecimento que a IA usa, as mensagens que o cliente recebe ao entrar
+/// e quem responde (assistente ou equipe). A IA só recebe a pasta em que o cliente está.
+model Pasta {
+  id            String   @id @default(uuid()) @db.Uuid
+  paiId         String?  @map("pai_id") @db.Uuid
+  pai           Pasta?   @relation("Arvore", fields: [paiId], references: [id], onDelete: Cascade)
+  filhas        Pasta[]  @relation("Arvore")
+  slug          String   @unique
+  nome          String
+  icone         String   @default("📁")
+  ordem         Int      @default(0)
+  /// Uma linha: aparece no menu do WhatsApp e no índice que a IA vê.
+  resumo        String   @default("")
+  /// Palavras que levam o cliente direto para esta pasta (sem gastar IA).
+  palavrasChave String[] @default([]) @map("palavras_chave")
+  /// assistente | equipe | herdar
+  responde      String   @default("herdar")
+  /// Assunto do pedido criado quando a equipe assume (boleto, vendas…).
+  assunto       String   @default("")
+  /// Aparece como opção numerada no menu da pasta mãe.
+  noMenu        Boolean  @default(true) @map("no_menu")
+  /// false = só a equipe vê (nunca vai para a IA).
+  visivelIa     Boolean  @default(true) @map("visivel_ia")
+  /// Conhecimento usado pela IA e pela equipe.
+  conteudo      String   @default("")
+  /// Só para a equipe.
+  notas         String   @default("")
+  /// { colunas: [{id, nome}], linhas: [{...}] }
+  tabela        Json?
+  /// { titulo, tipo: numerada|marcadores|tarefas, itens: [{texto, feito}] }
+  lista         Json?
+  mensagem1     String   @default("")
+  mensagem2     String   @default("")
+  editadoPor    String   @default("") @map("editado_por")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([paiId, ordem])
+  @@map("pastas")
+}
+
+/// Resumo semanal do Banco Central (aba Financiamento), gravado pelo n8n.
+model IndicadorFinanciamento {
+  referencia String   @id
+  dados      String
+  resumo     String   @default("")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("indicadores_financiamento")
+}
+
+/// Tabelas antigas (lidas só para importar o conteúdo já editado para a árvore).
+model OrganizacaoAntiga {
+  secao      String   @id
+  conteudo   String   @default("")
+  editadoPor String   @default("") @map("editado_por")
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("organizacao")
+}
+
+model MensagemAntiga {
+  setor      String   @id
+  mensagem1  String   @default("")
+  mensagem2  String   @default("")
+  editadoPor String   @default("") @map("editado_por")
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("mensagens_whatsapp")
+}

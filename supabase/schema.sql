@@ -4,8 +4,9 @@
 --
 -- pedidos                     pedidos registrados pelo assistente (aba Pedidos)
 -- conversas                   em que setor cada cliente está no WhatsApp
--- mensagens_whatsapp          mensagens de boas-vindas editáveis (aba Mensagens)
--- organizacao                 tabelas da aba Organização
+-- mensagens_whatsapp          (antiga) mensagens por setor; importadas para "pastas"
+-- organizacao                 (antiga) seções da aba Organização; importadas para "pastas"
+-- pastas                      árvore de atendimento: abas Organização e Mensagens (ver pastas.sql)
 -- indicadores_financiamento   resumo semanal do Banco Central (aba Financiamento)
 --
 -- Tem telefone, nome e CPF de clientes (LGPD): nenhuma tabela é aberta para a
@@ -80,3 +81,5 @@ begin
   end loop;
 end $$;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Árvore de atendimento (pastas) e pasta atual de cada conversa: ver supabase/pastas.sql.
