@@ -104,5 +104,3 @@ export const listarImoveis = (p: { q?: string; situacao?: string; pagina?: numbe
 export const lerImovel = (codigo: string) => siteApi<ImovelSite>(`/admin/imoveis/${encodeURIComponent(codigo)}`);
 export const lerOpcoes = () => siteApi<Opcoes>('/admin/opcoes');
 
-/** Miniatura que carrega rápido (fotos antigas do Kenlo aceitam tamanho na URL). */
-export const miniatura = (url: string, w = 320, h = 240) => (/googleusercontent\.com/.test(url) ? url.replace(/=w\d+-h\d+$/, `=w${w}-h${h}`) : url);

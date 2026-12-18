@@ -675,12 +675,3 @@ textarea.campo-vazio { border-style: dashed; border-color: #bf8858aa; }
 .arv-sugestao-botoes { display: flex; gap: 6px; align-items: center; }
 .arv-sugestao-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 20px; width: 100%; }
 .arv-sugestao-lista ul { margin: 4px 0 0; padding-left: 18px; font-size: .88rem; }
-
-/* Cópia das fotos do Kenlo (aba Imóveis do site) */
-.imv-kenlo { display: grid; gap: 10px; border-left: 4px solid var(--cobre); }
-.imv-kenlo h2 { margin: 0; font-size: 1.1rem; }
-.imv-kenlo p { margin: 0; }
-.imv-kenlo .acoes { display: flex; gap: 8px; }
-.imv-kenlo .erro { color: #b42318; }
-.imv-barra { height: 10px; border-radius: 999px; background: var(--linha); overflow: hidden; }
-.imv-barra span { display: block; height: 100%; background: var(--verde-marca); transition: width .4s; }
