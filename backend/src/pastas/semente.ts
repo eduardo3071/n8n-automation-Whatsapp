@@ -5,6 +5,7 @@
 
 import { ESTRUTURA, INICIAL, limparConteudo, type Conteudo, type SecaoId } from "./organizacao-antiga";
 import type { ListaPasta, Responde, TabelaPasta } from "./tipos";
+import { MUDANCAS_EXISTENTES, SUGESTOES } from "./semente-regras";
 
 export type PastaSemente = {
   slug: string;
@@ -317,5 +318,15 @@ export function montarSemente(
     p.mensagem1 = salva.mensagem1;
     p.mensagem2 = salva.mensagem2;
   }
-  return [...porSlug.values()];
+  // Árvore nova já nasce completa com as pastas da aba Regras.
+  for (const [slug, m] of Object.entries(MUDANCAS_EXISTENTES)) {
+    const p = porSlug.get(slug);
+    if (!p) continue;
+    // Mensagem que a equipe personalizou na aba antiga continua; a padrão vira o menu novo.
+    const padrao = PADRAO_EQUIPE[slug];
+    const personalizada = padrao && (p.mensagem1 !== padrao.mensagem1 || p.mensagem2 !== padrao.mensagem2);
+    const msgs = personalizada ? {} : { mensagem1: m.mensagem1, mensagem2: m.mensagem2 };
+    Object.assign(p, { responde: m.responde, resumo: m.resumo, conteudo: m.conteudo }, msgs);
+  }
+  return [...porSlug.values(), ...SUGESTOES];
 }

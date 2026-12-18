@@ -58,3 +58,12 @@ export const moverPasta = (id: string, destino: { paiId: string; posicao: number
   api<{ ok: true }>(`/pastas/${encodeURIComponent(id)}/mover`, { method: 'POST', body: corpo(destino) });
 
 export const excluirPasta = (id: string) => api<{ ok: true; excluidas: number }>(`/pastas/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+export type Sugeridas = {
+  total: number;
+  pastas: { slug: string; nome: string; icone: string; dentroDe: string; equipe: boolean; interna: boolean }[];
+  passamAoAssistente: string[];
+};
+export const lerSugeridas = () => api<Sugeridas>('/pastas/sugeridas');
+export const completarSugeridas = (editadoPor: string) =>
+  api<{ criadas: string[]; alteradas: string[] }>('/pastas/sugeridas', { method: 'POST', body: corpo({ editadoPor }) });

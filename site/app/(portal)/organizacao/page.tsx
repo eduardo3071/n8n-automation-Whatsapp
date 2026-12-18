@@ -4,7 +4,7 @@ import OrganizacaoArvore from '@/components/OrganizacaoArvore';
 import ErroApi from '@/components/ErroApi';
 import { lerOrganizacao, modoDemonstracao } from '@/lib/n8n';
 import { montarSecoes } from '@/lib/organizacao';
-import { lerArvore, usaApi } from '@/lib/api';
+import { lerArvore, lerSugeridas, usaApi, type Sugeridas } from '@/lib/api';
 import { acharPorSlugOuId, type NoPasta } from '@/lib/arvore';
 
 export const metadata: Metadata = { title: 'Organização' };
@@ -15,8 +15,11 @@ export default async function OrganizacaoPage({ searchParams }: { searchParams: 
   let erro = '';
   let registros: Awaited<ReturnType<typeof lerOrganizacao>> = [];
   let raizes: NoPasta[] = [];
+  let sugeridas: Sugeridas | null = null;
   try {
-    if (usaApi) raizes = (await lerArvore()).raizes;
+    if (usaApi) {
+      [raizes, sugeridas] = await Promise.all([lerArvore().then((r) => r.raizes), lerSugeridas().catch(() => null)]);
+    }
     else registros = await lerOrganizacao();
   } catch (e) {
     erro = e instanceof Error ? e.message : 'Erro ao carregar.';
@@ -34,7 +37,7 @@ export default async function OrganizacaoPage({ searchParams }: { searchParams: 
       {erro ? (
         <ErroApi titulo="Não consegui carregar a organização" mensagem={erro} />
       ) : usaApi ? (
-        <OrganizacaoArvore inicial={raizes} foco={acharPorSlugOuId(raizes, pasta)?.id} />
+        <OrganizacaoArvore inicial={raizes} foco={acharPorSlugOuId(raizes, pasta)?.id} sugeridas={sugeridas} />
       ) : (
         <>
           <p className="aviso pequeno" style={{ '--cor': 'var(--cobre)' } as React.CSSProperties}>

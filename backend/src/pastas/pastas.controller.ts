@@ -31,6 +31,19 @@ export class PastasController {
     return { raizes: a.raizes().map(semCiclos), totalPastas: a.porId.size };
   }
 
+  @Get("sugeridas")
+  @ApiOperation({ summary: "Pastas sugeridas a partir da aba Regras que ainda faltam na árvore." })
+  sugeridas() {
+    return this.pastas.sugeridas();
+  }
+
+  @Post("sugeridas")
+  @ApiOperation({ summary: "Cria as pastas sugeridas que faltam (não apaga nem reescreve texto editado pela equipe)." })
+  @ApiBody({ schema: { example: { editadoPor: "Ana" } } })
+  completar(@Body() corpo: { editadoPor?: string }) {
+    return this.pastas.completar(corpo?.editadoPor);
+  }
+
   @Get(":id")
   @ApiOperation({ summary: "Uma pasta (id ou slug), com as mensagens prontas e o contexto que a IA recebe nela." })
   async obter(@Param("id") id: string) {

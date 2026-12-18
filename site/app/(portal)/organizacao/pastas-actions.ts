@@ -53,6 +53,13 @@ export async function apagarPasta(input: { id: string; editadoPor: string }) {
   });
 }
 
+/** Cria as pastas sugeridas a partir da aba Regras (só as que faltam). */
+export async function adicionarSugeridas(input: { editadoPor: string }) {
+  return comSessao(input.editadoPor, async (autor) => {
+    await api.completarSugeridas(autor);
+  });
+}
+
 export async function verContextoIa(id: string): Promise<{ ok: true; contexto: string; tokens: number } | { ok: false; erro: string }> {
   if (!(await isValidSession((await cookies()).get(SESSION_COOKIE)?.value))) return { ok: false, erro: 'Sessão expirada. Entre de novo.' };
   try {

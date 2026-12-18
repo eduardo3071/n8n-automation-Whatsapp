@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { apagarPasta, moverPasta, novaPasta, salvarPasta, verContextoIa, type Resultado } from '@/app/(portal)/organizacao/pastas-actions';
+import { adicionarSugeridas, apagarPasta, moverPasta, novaPasta, salvarPasta, verContextoIa, type Resultado } from '@/app/(portal)/organizacao/pastas-actions';
+import type { Sugeridas } from '@/lib/api';
 import {
   ASSUNTOS_PEDIDO,
   PREENCHER,
@@ -23,8 +24,10 @@ import { ArvorePastas, Texto, TextoWhats, marcarNaUrl, quando, useNome } from '.
 
 type Aplicar = (r: Resultado) => boolean;
 
-export default function OrganizacaoArvore({ inicial, foco }: { inicial: NoPasta[]; foco?: string }) {
+export default function OrganizacaoArvore({ inicial, foco, sugeridas }: { inicial: NoPasta[]; foco?: string; sugeridas?: Sugeridas | null }) {
   const [raizes, setRaizes] = useState(inicial);
+  // Guarda as sugestões da primeira carga: depois de adicionar, a página recarrega com 0 e a mensagem de sucesso sumiria.
+  const [sug] = useState(sugeridas);
   const porId = useMemo(() => indexar(raizes), [raizes]);
   const [selId, setSelId] = useState(foco ?? raizes[0]?.id ?? '');
   const [editando, setEditando] = useState(false);
@@ -86,6 +89,8 @@ export default function OrganizacaoArvore({ inicial, foco }: { inicial: NoPasta[
         </p>
       </section>
 
+      {sug && sug.total > 0 && <PastasSugeridas s={sug} nome={nome} pedirNome={pedir} aplicar={aplicar} />}
+
       <div className="arv-layout">
         <aside className="card arv-lado">
           <ArvorePastas raizes={raizes} porId={porId} selecionada={sel.id} onSelecionar={selecionar} filtro={filtro} selo={(n) => <Selos n={n} />} />
@@ -99,6 +104,79 @@ export default function OrganizacaoArvore({ inicial, foco }: { inicial: NoPasta[
         </div>
       </div>
     </div>
+  );
+}
+
+/** Pastas da aba Regras que ainda não estão na árvore: a coordenação adiciona com um clique. */
+function PastasSugeridas({ s, nome, pedirNome, aplicar }: { s: Sugeridas; nome: string; pedirNome: () => void; aplicar: Aplicar }) {
+  const [fechado, setFechado] = useState(false);
+  const [aberto, setAberto] = useState(false);
+  const [erro, setErro] = useState('');
+  const [feito, setFeito] = useState('');
+  const [ocupado, iniciar] = useTransition();
+  if (fechado) return null;
+  if (feito) return <p className="card msg-ok" role="status">{feito}</p>;
+  const grupos = new Map<string, Sugeridas['pastas']>();
+  for (const p of s.pastas) grupos.set(p.dentroDe, [...(grupos.get(p.dentroDe) ?? []), p]);
+  const adicionar = () => {
+    if (!nome.trim()) {
+      setErro('Escreva seu nome no campo acima para adicionar.');
+      pedirNome();
+      return;
+    }
+    setErro('');
+    iniciar(async () => {
+      const r = await adicionarSugeridas({ editadoPor: nome });
+      if (!r.ok) return setErro(r.erro);
+      aplicar(r);
+      setFeito(`Pronto! ${s.total} pastas adicionadas. Elas já valem para o assistente do WhatsApp e aparecem também na aba Mensagens.`);
+    });
+  };
+  return (
+    <section className="card arv-sugestao">
+      <div>
+        <h2>📚 {s.total} pastas sugeridas a partir da aba Regras</h2>
+        <p className="muted">
+          Vendas, Financiamento e Atendimento geral ganham subpastas: o assistente tira as dúvidas gerais (documentos, custos, FGTS, Minha Casa Minha
+          Vida…) e só as pastas marcadas com 👥 passam o cliente para a equipe. As regras só da equipe vão para <b>Organização interna › Manual da equipe</b>.
+          Nada do que vocês já escreveram é apagado.
+        </p>
+        {s.passamAoAssistente.length > 0 && (
+          <p className="pequeno muted">
+            Muda: <b>{s.passamAoAssistente.join(', ')}</b> deixa{s.passamAoAssistente.length > 1 ? 'm' : ''} de ir direto para a equipe e passa
+            {s.passamAoAssistente.length > 1 ? 'm' : ''} a mostrar um menu com as subpastas.
+          </p>
+        )}
+        <button type="button" className="btn-texto" onClick={() => setAberto(!aberto)} aria-expanded={aberto}>
+          {aberto ? 'Esconder a lista' : 'Ver quais pastas'}
+        </button>
+        {aberto && (
+          <div className="arv-sugestao-lista">
+            {[...grupos].map(([pai, l]) => (
+              <div key={pai}>
+                <b className="pequeno">{pai}</b>
+                <ul>
+                  {l.map((p) => (
+                    <li key={p.slug}>
+                      {p.icone} {p.nome} {p.equipe && <span title="A equipe responde">👥</span>} {p.interna && <span title="Só a equipe vê">🔒</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+        {erro && <p className="erro">{erro}</p>}
+      </div>
+      <div className="arv-sugestao-botoes">
+        <button type="button" className="btn" onClick={adicionar} disabled={ocupado}>
+          {ocupado ? 'Adicionando…' : 'Adicionar pastas'}
+        </button>
+        <button type="button" className="btn-texto" onClick={() => setFechado(true)}>
+          Agora não
+        </button>
+      </div>
+    </section>
   );
 }
 

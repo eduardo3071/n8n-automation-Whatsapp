@@ -38,6 +38,7 @@ Documentação interativa (Swagger) na raiz da API. Todas as rotas, menos `/saud
 | `GET /pastas` · `GET /pastas/:id` | Árvore inteira · uma pasta com prévia das mensagens e o contexto da IA |
 | `POST /pastas` · `PATCH /pastas/:id` · `POST /pastas/:id/mover` · `DELETE /pastas/:id` | Editar a árvore (com controle de edição simultânea por `versao`) |
 | `POST /whatsapp/etapa` | Usada pelo n8n a cada mensagem: decide a pasta, as mensagens a enviar e se chama a IA |
+| `GET /pastas/sugeridas` · `POST /pastas/sugeridas` | Pastas da aba Regras que ainda faltam na árvore · criar todas de uma vez (`{ editadoPor }`) |
 | `GET /ia/pastas/:id` | Ferramenta *Consultar pasta* da IA |
 | `GET/POST /pedidos` · `PATCH /pedidos/:id` | Pedidos para a equipe |
 | `GET /financiamento` | Indicadores de financiamento |

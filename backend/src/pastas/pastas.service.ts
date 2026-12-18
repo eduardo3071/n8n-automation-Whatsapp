@@ -4,7 +4,8 @@ import type { Pasta } from "../generated/prisma/client";
 import { PrismaService } from "../comum/prisma.service";
 import { criarSlug, texto } from "../comum/util";
 import { Arvore } from "./arvore";
-import { montarSemente } from "./semente";
+import { montarSemente, type PastaSemente } from "./semente";
+import { MUDANCAS_EXISTENTES, SUGESTOES } from "./semente-regras";
 import { RESPONDE, type ListaPasta, type PastaDto, type Responde, type TabelaPasta } from "./tipos";
 
 const paraDto = (p: Pasta): PastaDto => ({
@@ -113,6 +114,89 @@ export class PastasService {
         ids.set(s.slug, criada.id);
       }
     });
+  }
+
+  /**
+   * Pastas sugeridas a partir da aba Regras que ainda não existem na árvore (pelo identificador),
+   * e as pastas atuais que passam a ter subpastas (Vendas, Financiamento, Atendimento geral).
+   */
+  async sugeridas() {
+    const a = await this.arvore();
+    const faltando = SUGESTOES.filter((s) => !a.porSlug(s.slug) && (a.porSlug(s.pai ?? "") || SUGESTOES.some((x) => x.slug === s.pai)));
+    const criar = faltando.filter((s) => a.porSlug(s.pai ?? "") || faltando.some((x) => x.slug === s.pai));
+    const mudar = Object.keys(MUDANCAS_EXISTENTES).filter((slug) => {
+      const n = a.porSlug(slug);
+      return n && n.responde === "equipe" && criar.some((s) => s.pai === slug);
+    });
+    const nomePai = (s: PastaSemente) => a.porSlug(s.pai ?? "")?.nome ?? SUGESTOES.find((x) => x.slug === s.pai)?.nome ?? "";
+    return {
+      total: criar.length,
+      pastas: criar.map((s) => ({ slug: s.slug, nome: s.nome, icone: s.icone, dentroDe: nomePai(s), equipe: s.responde === "equipe", interna: s.visivelIa === false })),
+      passamAoAssistente: mudar.map((slug) => a.porSlug(slug)!.nome),
+    };
+  }
+
+  /** Cria as pastas sugeridas que faltam. Só mexe em pasta existente para ligar as novas subpastas, sem apagar texto editado. */
+  async completar(editadoPorBruto: unknown) {
+    const editadoPor = this.autor(editadoPorBruto);
+    const a = await this.arvore();
+    const ids = new Map<string, string>([...a.porId.values()].map((n) => [n.slug, n.id]));
+    const ordem = new Map<string, number>([...a.porId.values()].map((n) => [n.id, n.filhas.reduce((m, f) => Math.max(m, f.ordem + 1), 0)]));
+    const criadas: string[] = [];
+    const alteradas: string[] = [];
+    await this.db.$transaction(async (tx) => {
+      for (const s of SUGESTOES) {
+        if (ids.has(s.slug)) continue;
+        const paiId = ids.get(s.pai ?? "");
+        if (!paiId) continue; // a pasta mãe foi apagada pela equipe: não recria
+        const pos = ordem.get(paiId) ?? 0;
+        ordem.set(paiId, pos + 1);
+        const nova = await tx.pasta.create({
+          data: {
+            slug: s.slug,
+            paiId,
+            nome: s.nome,
+            icone: s.icone,
+            ordem: pos,
+            resumo: s.resumo ?? "",
+            palavrasChave: s.palavrasChave ?? [],
+            responde: s.responde ?? "herdar",
+            assunto: s.assunto ?? "",
+            noMenu: s.noMenu ?? true,
+            visivelIa: s.visivelIa ?? true,
+            conteudo: s.conteudo ?? "",
+            notas: s.notas ?? "",
+            tabela: s.tabela ?? Prisma.DbNull,
+            lista: s.lista ?? Prisma.DbNull,
+            mensagem1: s.mensagem1 ?? "",
+            mensagem2: s.mensagem2 ?? "",
+            editadoPor,
+          },
+        });
+        ids.set(s.slug, nova.id);
+        ordem.set(nova.id, 0);
+        criadas.push(s.nome);
+      }
+      // Pastas que ganharam subpastas: o assistente passa a mostrar o menu delas e tirar dúvidas;
+      // só as subpastas "equipe" criam pedido. Textos que a equipe já editou ficam como estão.
+      for (const [slug, m] of Object.entries(MUDANCAS_EXISTENTES)) {
+        const n = a.porSlug(slug);
+        if (!n || n.responde !== "equipe") continue;
+        if (!SUGESTOES.some((s) => s.pai === slug && criadas.includes(s.nome))) continue;
+        const original = n.editadoPor === "Importação inicial";
+        await tx.pasta.update({
+          where: { id: n.id },
+          data: {
+            responde: m.responde,
+            ...(original ? { resumo: m.resumo, conteudo: m.conteudo, mensagem1: m.mensagem1, mensagem2: m.mensagem2 } : {}),
+            ...(!n.conteudo.trim() && m.conteudo ? { conteudo: m.conteudo } : {}),
+            editadoPor,
+          },
+        });
+        alteradas.push(n.nome);
+      }
+    });
+    return { criadas, alteradas };
   }
 
   async criar(dados: EdicaoPasta & { paiId?: string }) {

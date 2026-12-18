@@ -102,7 +102,11 @@ Informações, Interno) e várias subpastas (ex.: *Locação › Já sou inquili
   A prévia mostra a conversa inteira, do “Oi” até a pasta, com o menu de cada etapa. `{menu}` vira as opções
   numeradas das subpastas e se atualiza sozinho quando a equipe mexe na Organização.
 
-Na primeira vez a API cria a árvore com o que já estava nas abas antigas (os textos editados são mantidos).
+Na primeira vez a API cria a árvore com o que já estava nas abas antigas (os textos editados são mantidos),
+mais as pastas tiradas da aba **Regras** (≈ 57 pastas: comprar/vender, documentos, custos, FGTS, Minha Casa Minha Vida,
+golpes, privacidade, emergência, *Manual da equipe*…). Numa árvore que já existia, a aba Organização mostra o cartão
+**📚 pastas sugeridas a partir da aba Regras**: escreva seu nome e clique em *Adicionar pastas*. Só cria as que faltam;
+nada do que a equipe já escreveu é apagado.
 Sem essas variáveis, as abas continuam no modo antigo descrito abaixo.
 
 ### Modo antigo (sem a API)
