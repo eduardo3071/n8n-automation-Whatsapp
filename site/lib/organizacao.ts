@@ -47,7 +47,8 @@ const ESTRUTURA: Record<SecaoId, SecaoBase> = {
       { id: 'ramal', nome: 'Ramal' },
       { id: 'whatsapp', nome: 'WhatsApp / celular' },
       { id: 'email', nome: 'E-mail' },
-      { id: 'horario', nome: 'Horário' }
+      { id: 'horario', nome: 'Horário' },
+      { id: 'assuntos', nome: 'Assuntos do WhatsApp (o pedido vai para o responsável)' }
     ]
   },
   direcionamento: {
@@ -128,19 +129,19 @@ const INICIAL: Record<SecaoId, Conteudo> = {
     descricao:
       'Central: (11) 4748-8349 e (11) 4748-8347 · Rua Ipiranga, 202 – Vila Paiva – Suzano/SP · CRECI-SP J-31282. O (11) 4748-8349 também é o WhatsApp oficial, atendido pelo assistente.',
     linhas: linhas(
-      ['setor', 'responsavel', 'substituto', 'ramal', 'whatsapp', 'email', 'horario'],
+      ['setor', 'responsavel', 'substituto', 'ramal', 'whatsapp', 'email', 'horario', 'assuntos'],
       [
-        ['Recepção / Atendimento', P, P, P, '(11) 4748-8349', P, P],
-        ['Locação – novos contratos (quero alugar)', P, P, P, P, 'locacao@essenseimoveis.com.br', P],
-        ['Locação – contratos ativos (manutenção, rescisão, renovação)', P, P, P, P, P, P],
-        ['Vistoria', P, P, P, P, P, P],
-        ['Financeiro – boletos, 2ª via, cobrança', P, P, P, P, P, P],
-        ['Financeiro – repasse a proprietários', P, P, P, P, P, P],
-        ['Vendas – compra', P, P, P, P, P, P],
-        ['Vendas – captação e avaliação (quero vender)', P, P, P, P, P, P],
-        ['Financiamento / correspondente bancário', P, P, P, P, P, P],
-        ['Jurídico / documentação', P, P, P, P, P, P],
-        ['Coordenação / Diretoria', P, P, P, P, P, P]
+        ['Recepção / Atendimento', P, P, P, '(11) 4748-8349', P, P, 'atendimento, outro'],
+        ['Locação – novos contratos (quero alugar)', P, P, P, P, 'locacao@essenseimoveis.com.br', P, 'interesse'],
+        ['Locação – contratos ativos (manutenção, rescisão, renovação)', P, P, P, P, P, P, 'manutencao, rescisao'],
+        ['Vistoria', P, P, P, P, P, P, ''],
+        ['Financeiro – boletos, 2ª via, cobrança', P, P, P, P, P, P, 'boleto'],
+        ['Financeiro – repasse a proprietários', P, P, P, P, P, P, ''],
+        ['Vendas – compra', P, P, P, P, P, P, 'vendas'],
+        ['Vendas – captação e avaliação (quero vender)', P, P, P, P, P, P, ''],
+        ['Financiamento / correspondente bancário', P, P, P, P, P, P, 'financiamento'],
+        ['Jurídico / documentação', P, P, P, P, P, P, ''],
+        ['Coordenação / Diretoria', P, P, P, P, P, P, '']
       ]
     ),
     itens: []
