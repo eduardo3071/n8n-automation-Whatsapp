@@ -109,6 +109,9 @@ export class EtapaService {
         },
       });
       r.pedidoRegistrado = { id: String(p.id), assunto };
+      // O banco já preencheu o responsável pelo setor do assunto (Organização › Contatos e ramais).
+      const quem = this.quemAtende(p.responsavel);
+      if (quem) r.mensagens.push(quem);
     }
 
     r.setor = a.setor(destino);
@@ -121,6 +124,14 @@ export class EtapaService {
         update: { nome: nome || undefined, setor: r.setor, pastaId: destino.id, ultimoContato: new Date() },
       });
     return r;
+  }
+
+  /** Frase para o cliente com quem continua o atendimento (só o nome; nunca ramal ou contato). */
+  quemAtende(responsavel: string) {
+    const nome = responsavel.replace(/\s*\(.*\)\s*$/, "").trim();
+    if (!nome || nome.includes("[")) return "";
+    if (/corretor/i.test(nome)) return "Um dos nossos corretores vai continuar seu atendimento por aqui. 😊";
+    return `Quem vai continuar seu atendimento por aqui é *${nome}*. 😊`;
   }
 
   private contexto(a: Arvore, n: NoArvore) {
