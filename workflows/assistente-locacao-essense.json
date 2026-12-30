@@ -1141,6 +1141,169 @@
           "timeout": 20000
         }
       }
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "method": "POST",
+        "url": "https://portal-essense-n8n-api.vercel.app/whatsapp/mensagens",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefone: $('WhatsApp Trigger').first().json.messages[0].from, autor: 'assistente', texto: $('WhatsApp Assistant').first().json.output || '' }) }}"
+      },
+      "id": "58158f27-f0c4-4728-88ca-70cf99b08d53",
+      "name": "Salvar resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3648,
+        288
+      ],
+      "notes": "Guarda a resposta da IA para o resumo do pedido (as mensagens do cliente e as automáticas a API já guarda).",
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "wggSOcomXDWPdf9j",
+          "name": "Portal API (token)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "url": "={{ 'https://portal-essense-n8n-api.vercel.app/pedidos/resumo-pendente?telefone=' + encodeURIComponent($('WhatsApp Trigger').first().json.messages[0].from) }}"
+      },
+      "id": "0f74b329-5353-4f6e-96c3-700d174cca08",
+      "name": "Resumo pendente?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3872,
+        480
+      ],
+      "notes": "Pedido criado agora (pela IA ou por uma pasta da equipe) e ainda sem resumo? A API devolve a conversa das últimas 24 h e o histórico do cliente.",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "wggSOcomXDWPdf9j",
+          "name": "Portal API (token)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "rp1",
+              "leftValue": "={{ Number($json.pedido?.id ?? 0) }}",
+              "operator": {
+                "operation": "gt",
+                "type": "number"
+              },
+              "rightValue": 0
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "8045f3bd-c407-4c42-862e-dccdd6d08fdd",
+      "name": "Tem pedido para resumir?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4096,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoningEffort": "low"
+        }
+      },
+      "id": "882f9b8f-dadf-49e6-88fe-453b689ac095",
+      "name": "Resumo: Modelo OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        4320,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você resume atendimentos do WhatsApp da Essense Imóveis (imobiliária em Suzano/SP) para o funcionário que vai continuar o atendimento ({{ $json.pedido.responsavel || 'equipe' }}).\n\nEscreva em português, curto e direto, exatamente nestas linhas (sem negrito, sem markdown, sem títulos extras):\nQuer: o que o cliente precisa, com os detalhes importantes (região, tipo de imóvel, valores, datas, problema).\nJá informou: o que ele já disse (nome, se tem garantia, renda, se vai financiar, fotos enviadas...).\nFalta perguntar: o que ainda falta para resolver; escreva \"nada\" se não faltar.\nHistórico: primeiro contato, ou um resumo dos pedidos anteriores.\nPróximo passo sugerido: uma ação concreta para o funcionário.\n\nRegras:\n- Use só o que está na conversa e no histórico. Não invente nada.\n- Não copie CPF, RG, conta bancária nem números de documentos: escreva apenas \"informou o CPF\".\n- Se houver risco ou urgência (gás, fio faiscando, vazamento forte, prazo vencendo), comece com uma linha \"URGENTE: ...\".\n- No máximo 8 linhas no total.\n\nAssunto do pedido: {{ $json.pedido.assunto }}\nNome do cliente: {{ $json.pedido.nome || '(não informado)' }}\nRegistro do assistente: {{ $json.pedido.resumo }}\nEste é o pedido nº {{ $json.vezes }} deste cliente.\n\nConversa (últimas 24 horas):\n{{ $json.conversa }}\n\nPedidos anteriores:\n{{ $json.historico }}",
+        "batching": {}
+      },
+      "id": "c2e1832e-a20f-4da8-98b5-973e7b39d934",
+      "name": "Resumir conversa",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        4320,
+        464
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "method": "PATCH",
+        "url": "={{ 'https://portal-essense-n8n-api.vercel.app/pedidos/' + $('Resumo pendente?').first().json.pedido.id + '/resumo' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ resumo: ($json.text || '').trim() || 'Não foi possível resumir a conversa automaticamente.' }) }}"
+      },
+      "id": "7c5305e6-8424-445b-ace7-60a96393bc07",
+      "name": "Salvar resumo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4672,
+        464
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "wggSOcomXDWPdf9j",
+          "name": "Portal API (token)"
+        }
+      }
     }
   ],
   "connections": {
@@ -1392,6 +1555,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Resumo pendente?",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -1617,6 +1787,72 @@
           {
             "node": "WhatsApp Assistant",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Reply": {
+      "main": [
+        [
+          {
+            "node": "Salvar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar resposta": {
+      "main": [
+        [
+          {
+            "node": "Resumo pendente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo pendente?": {
+      "main": [
+        [
+          {
+            "node": "Tem pedido para resumir?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem pedido para resumir?": {
+      "main": [
+        [
+          {
+            "node": "Resumir conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo: Modelo OpenAI": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resumir conversa",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir conversa": {
+      "main": [
+        [
+          {
+            "node": "Salvar resumo",
+            "type": "main",
             "index": 0
           }
         ]

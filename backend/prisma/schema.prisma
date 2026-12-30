@@ -22,11 +22,27 @@ model Pedido {
   status      String   @default("aberto")
   responsavel String   @default("")
   observacao  String   @default("")
+  /// Resumo da conversa escrito pela IA quando o pedido é criado.
+  resumoIa    String   @default("") @map("resumo_ia")
+  resumoIaEm  DateTime? @map("resumo_ia_em") @db.Timestamptz(6)
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@index([createdAt(sort: Desc)], map: "pedidos_data_idx")
   @@map("pedidos")
+}
+
+/// Mensagens do WhatsApp (cliente e assistente), guardadas por 90 dias para o resumo dos pedidos.
+model Mensagem {
+  id        BigInt   @id @default(autoincrement())
+  telefone  String
+  autor     String
+  texto     String
+  pasta     String   @default("")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([telefone, createdAt(sort: Desc)], map: "mensagens_telefone_idx")
+  @@map("mensagens")
 }
 
 /// Em que pasta da árvore cada cliente está no WhatsApp.

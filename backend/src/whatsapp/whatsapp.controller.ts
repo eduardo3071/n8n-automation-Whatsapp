@@ -1,4 +1,6 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
+import { PrismaService } from "../comum/prisma.service";
+import { texto } from "../comum/util";
 import { ApiBody, ApiOperation, ApiSecurity, ApiTags } from "@nestjs/swagger";
 import { conteudoParaIa } from "../pastas/arvore";
 import { PastasService } from "../pastas/pastas.service";
@@ -11,7 +13,23 @@ export class WhatsappController {
   constructor(
     private readonly etapa: EtapaService,
     private readonly pastas: PastasService,
+    private readonly db: PrismaService,
   ) {}
+
+  @Post("whatsapp/mensagens")
+  @HttpCode(201)
+  @ApiOperation({ summary: "Guarda uma resposta enviada ao cliente (ex.: a resposta da IA), para o resumo do pedido" })
+  @ApiBody({ schema: { example: { telefone: "5511999990000", texto: "Pronto, registrei seu pedido!", autor: "assistente" } } })
+  async guardarMensagem(@Body() b: Record<string, unknown>) {
+    const telefone = texto(b?.telefone, 30).replace(/\D/g, "");
+    const t = texto(b?.texto, 4000).trim();
+    const autor = ["cliente", "assistente", "equipe"].includes(String(b?.autor)) ? String(b?.autor) : "assistente";
+    if (!telefone || !t) throw new BadRequestException("Informe telefone e texto.");
+    const c = await this.db.conversa.findUnique({ where: { telefone }, select: { pastaId: true } });
+    const pasta = c?.pastaId ? ((await this.db.pasta.findUnique({ where: { id: c.pastaId }, select: { slug: true } }))?.slug ?? "") : "";
+    await this.db.mensagem.create({ data: { telefone, autor, texto: t, pasta } });
+    return { ok: true };
+  }
 
   @Post("whatsapp/etapa")
   @HttpCode(200)

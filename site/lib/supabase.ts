@@ -41,6 +41,7 @@ export async function listarPedidos(): Promise<Pedido[]> {
     cpf: txt(r.cpf),
     assunto: txt(r.assunto).toLowerCase(),
     resumo: txt(r.resumo),
+    resumoIa: txt(r.resumo_ia),
     status: normalizaStatus(txt(r.status)),
     responsavel: txt(r.responsavel),
     observacao: txt(r.observacao),

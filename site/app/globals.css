@@ -218,6 +218,9 @@ section > h2 { margin-bottom: 12px; }
   color: var(--cor); background: color-mix(in srgb, var(--cor) 16%, transparent); border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
 }
 .pedido-resumo { color: var(--texto); }
+.pedido-resumo-ia { background: var(--fundo); border-left: 3px solid var(--cobre); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+.pedido-resumo-ia h3 { margin: 0 0 6px; font-size: .95rem; }
+.pedido-resumo-ia p { margin: 0; white-space: pre-line; line-height: 1.45; }
 .pedido-resp { font-size: .82rem; }
 .pedido-detalhes { display: grid; gap: 16px; border-top: 1px solid var(--linha); padding-top: 14px; margin-top: 4px; }
 .pedido-detalhes dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; }

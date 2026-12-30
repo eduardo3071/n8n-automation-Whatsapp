@@ -54,7 +54,7 @@ npm run build && npm start
 
 ## Publicar (Vercel)
 
-1. Rode [`supabase/pastas.sql`](../supabase/pastas.sql) no SQL Editor do projeto `n8n-whatsapp`. Depois, [`supabase/responsavel-automatico.sql`](../supabase/responsavel-automatico.sql) (responsável automático dos pedidos).
+1. Rode [`supabase/pastas.sql`](../supabase/pastas.sql) no SQL Editor do projeto `n8n-whatsapp`. Depois, [`supabase/responsavel-automatico.sql`](../supabase/responsavel-automatico.sql) (responsável automático dos pedidos). E [`supabase/mensagens-resumo.sql`](../supabase/mensagens-resumo.sql) (conversas por 90 dias e resumo dos pedidos).
 2. Na Vercel, crie um projeto a partir deste repositório com **Root Directory** `backend`.
 3. Variáveis de ambiente (Production): `DATABASE_URL` (Supabase › Connect › *Transaction pooler*, porta 6543, terminando em `?pgbouncer=true`) e `PORTAL_API_TOKEN` (uma senha longa e aleatória).
 4. Abra `https://<projeto>.vercel.app/saude` e confira `"banco": "ok"`.

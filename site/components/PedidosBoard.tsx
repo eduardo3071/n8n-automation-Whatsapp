@@ -25,7 +25,7 @@ export default function PedidosBoard({ pedidos, statusInicial, abrirId, demo }: 
       (p) =>
         (filtroStatus === 'todos' || p.status === filtroStatus) &&
         (filtroAssunto === 'todos' || p.assunto === filtroAssunto) &&
-        (!q || [p.nome, p.cpf, p.telefone, p.resumo, p.responsavel].some((v) => v.toLowerCase().includes(q)))
+        (!q || [p.nome, p.cpf, p.telefone, p.resumo, p.resumoIa, p.responsavel].some((v) => v.toLowerCase().includes(q)))
     );
   }, [pedidos, filtroStatus, filtroAssunto, busca]);
 
@@ -111,6 +111,12 @@ function CartaoPedido({ p, aberto, alternar, demo }: { p: Pedido; aberto: boolea
 
       {aberto && (
         <div className="pedido-detalhes">
+          {p.resumoIa && (
+            <section className="pedido-resumo-ia">
+              <h3>Resumo da conversa</h3>
+              <p>{p.resumoIa}</p>
+            </section>
+          )}
           <dl>
             <div><dt>CPF</dt><dd>{p.cpf || '—'}</dd></div>
             <div><dt>Telefone</dt><dd>{formataTelefone(p.telefone)}</dd></div>

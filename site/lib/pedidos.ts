@@ -8,6 +8,8 @@ export type Pedido = {
   cpf: string;
   assunto: string;
   resumo: string;
+  /** Resumo da conversa escrito pela IA quando o pedido é criado. */
+  resumoIa: string;
   status: string;
   responsavel: string;
   observacao: string;

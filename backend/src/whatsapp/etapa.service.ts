@@ -115,6 +115,7 @@ export class EtapaService {
     }
 
     r.setor = a.setor(destino);
+    if (telefone) await this.guardar(telefone, entrada, r.mensagens, destino.slug);
     r.pasta = { id: destino.id, slug: destino.slug, nome: destino.nome, caminho: destino.caminho.join(" › ") };
     if (r.chamarAgente) r.contexto = this.contexto(a, destino);
     if (telefone)
@@ -124,6 +125,15 @@ export class EtapaService {
         update: { nome: nome || undefined, setor: r.setor, pastaId: destino.id, ultimoContato: new Date() },
       });
     return r;
+  }
+
+  /** Guarda a mensagem do cliente e as respostas automáticas (para o resumo do pedido). Nunca derruba a conversa. */
+  private async guardar(telefone: string, entrada: string, respostas: string[], pasta: string) {
+    const linhas = [
+      ...(entrada ? [{ telefone, autor: "cliente", texto: entrada.slice(0, 4000), pasta }] : []),
+      ...respostas.filter(Boolean).map((t) => ({ telefone, autor: "assistente", texto: t.slice(0, 4000), pasta })),
+    ];
+    if (linhas.length) await this.db.mensagem.createMany({ data: linhas }).catch(() => undefined);
   }
 
   /** Frase para o cliente com quem continua o atendimento (só o nome; nunca ramal ou contato). */

@@ -53,6 +53,8 @@ Site interno com os pedidos do WhatsApp, regras por setor, painel de números e 
 Os dados (pedidos, conversas, mensagens, organização e indicadores) ficam no Supabase, projeto `n8n-whatsapp`; o schema está em [`supabase/schema.sql`](supabase/schema.sql). As colunas `responsavel` e `observacao` dos pedidos são preenchidas pelo portal.
 Todo pedido novo já nasce com o responsável do setor: a regra está em Organização → *Contatos e ramais*, coluna "Assuntos do WhatsApp" (gatilho em [`supabase/responsavel-automatico.sql`](supabase/responsavel-automatico.sql)).
 
+As conversas do WhatsApp ficam guardadas por 90 dias (tabela `mensagens`, apagadas sozinhas todo dia; [`supabase/mensagens-resumo.sql`](supabase/mensagens-resumo.sql)). Quando um pedido é criado, o n8n pede à IA um *resumo da conversa* (o que o cliente quer, o que já informou, o que falta, histórico e próximo passo), que aparece ao abrir o pedido na aba Pedidos.
+
 A API do portal e do assistente fica em [`backend/`](backend/README.md) (NestJS + Prisma). É ela que guarda a **árvore de atendimento** (pastas e subpastas) que organiza o que a IA do WhatsApp sabe e as mensagens de cada etapa.
 
 ## Sistemas ligados
